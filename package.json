@@ -14,7 +14,8 @@
     "test:e2e": "playwright test",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "seed:dev": "node --env-file=.env.local scripts/seed-dev.mjs"
+    "seed:dev": "node --env-file=.env.local scripts/seed-dev.mjs",
+    "telegram:test": "node --env-file=.env.local scripts/telegram-test.mjs"
   },
   "dependencies": {
     "@hookform/resolvers": "^6.0.2",
