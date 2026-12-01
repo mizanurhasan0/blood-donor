@@ -62,6 +62,30 @@ export async function enqueueRequestNotifications(request: BloodRequestDoc, maxR
   return { email: donors.length, telegram: 1 };
 }
 
+/**
+ * Queues one follow-up email per request that was published and then closed on its
+ * own, asking the requester whether they got the blood. Skipped when email is not
+ * configured, so stale reminders are never sent later. Safe to call twice.
+ */
+export async function enqueueOwnerFollowups(requestIds: ObjectId[]): Promise<number> {
+  if (requestIds.length === 0 || !isConfigured("email")) return 0;
+  const { requests } = await collections();
+  const closed = await requests
+    .find(
+      { _id: { $in: requestIds }, status: "expired", publishedAt: { $type: "date" } },
+      { projection: { _id: 1, creatorId: 1 } },
+    )
+    .toArray();
+  return insertJobs(
+    closed.map((doc) => ({
+      requestId: doc._id,
+      recipientId: doc.creatorId,
+      channel: "followup" as const,
+      dedupeKey: dedupeKeys.followup(doc._id.toHexString()),
+    })),
+  );
+}
+
 export function cancelRequestNotifications(requestIds: ObjectId[], reason: string) {
   return cancelPendingJobs(requestIds, reason);
 }
@@ -172,6 +196,42 @@ async function processEmail(jobs: NotificationJobDoc[], summary: ProcessSummary,
   }
 }
 
+async function processFollowup(
+  jobs: NotificationJobDoc[],
+  summary: ProcessSummary,
+  provider?: EmailProvider,
+) {
+  const [requests, recipients] = await Promise.all([loadRequests(jobs), loadRecipients(jobs)]);
+  for (const job of jobs) {
+    const request = requests.get(job.requestId.toHexString());
+    const recipient = job.recipientId ? recipients.get(job.recipientId.toHexString()) : undefined;
+    // Already confirmed (or removed) before the reminder went out: nothing to ask.
+    if (!request || request.status !== "expired" || !recipient) {
+      await completeJob(job._id, {
+        status: "cancelled",
+        lastError: "Request no longer awaiting confirmation",
+      });
+      summary.cancelled++;
+      continue;
+    }
+    try {
+      const message = EmailNotificationService.buildFollowup(toNotifiable(request), {
+        email: recipient.email,
+        name: recipient.name,
+      });
+      const { messageId } = await EmailNotificationService.send(message, provider);
+      await completeJob(job._id, {
+        status: "sent",
+        attempts: job.attempts + 1,
+        providerMessageId: messageId,
+      });
+      summary.sent++;
+    } catch (error) {
+      await recordFailure(job, error, summary);
+    }
+  }
+}
+
 /**
  * Background worker entry point, invoked by the protected cron route.
  * Unconfigured channels are skipped (jobs stay pending, never dropped), and
@@ -204,6 +264,15 @@ export async function processNotificationJobs(
         summary,
         options.emailProvider,
       );
+      // Donor alerts are time-critical, so requester follow-ups use whatever quota is left.
+      const left = await EmailNotificationService.remainingQuota();
+      if (left > 0) {
+        await processFollowup(
+          await claimDueJobs("followup", Math.min(batchSize, left)),
+          summary,
+          options.emailProvider,
+        );
+      }
     }
     summary.emailQuotaRemaining = await EmailNotificationService.remainingQuota();
   } else {

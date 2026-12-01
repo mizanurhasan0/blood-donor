@@ -18,6 +18,15 @@ export const en = {
   labelDistrict: "District",
   labelNeededBy: "Needed by",
   labelUnits: "Units needed",
+
+  // Follow-up to the requester once their request has closed
+  followupSubject: "Did you get the blood you needed?",
+  followupLead:
+    "Your request for {bloodGroup} blood at {hospital} has passed its needed date and was closed automatically.",
+  followupAsk:
+    "If you received the blood, please mark the request as fulfilled so the community knows. It takes one tap.",
+  followupStillNeed: "Still need blood? You can post a new request any time.",
+  followupButton: "Mark as fulfilled",
   safetyNotice:
     "Blood group matching only finds potential volunteers. Final screening, compatibility testing and donation eligibility are decided by medical staff. Never pay or accept payment for blood.",
 
@@ -53,6 +62,15 @@ export const bn: typeof en = {
   labelDistrict: "জেলা",
   labelNeededBy: "প্রয়োজনের তারিখ",
   labelUnits: "প্রয়োজনীয় ইউনিট",
+
+  // Follow-up to the requester once their request has closed
+  followupSubject: "আপনি কি প্রয়োজনীয় রক্ত পেয়েছেন?",
+  followupLead:
+    "{hospital}-এ {bloodGroup} রক্তের জন্য আপনার অনুরোধের প্রয়োজনের তারিখ পার হয়ে গেছে, তাই এটি স্বয়ংক্রিয়ভাবে বন্ধ করা হয়েছে।",
+  followupAsk:
+    "রক্ত পেয়ে থাকলে অনুরোধটি “পূরণ হয়েছে” বলে চিহ্নিত করুন, যাতে কমিউনিটি জানতে পারে। এতে মাত্র একটি ট্যাপ লাগে।",
+  followupStillNeed: "এখনও রক্ত দরকার? যেকোনো সময় নতুন অনুরোধ দিতে পারেন।",
+  followupButton: "পূরণ হয়েছে বলে চিহ্নিত করুন",
   safetyNotice:
     "রক্তের গ্রুপ মিলিয়ে শুধু সম্ভাব্য স্বেচ্ছাসেবক খোঁজা যায়। চূড়ান্ত পরীক্ষা, রক্তের সামঞ্জস্য যাচাই এবং রক্ত দেওয়ার যোগ্যতা চিকিৎসাকর্মীরা নির্ধারণ করেন। রক্তের বিনিময়ে কখনো টাকা দেবেন না বা নেবেন না।",
 

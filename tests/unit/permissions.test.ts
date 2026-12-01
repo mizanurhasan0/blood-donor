@@ -43,11 +43,13 @@ describe("ownership and management", () => {
     expect(canManageRequest(null, request())).toBe(false);
   });
 
-  it("allows marking fulfilled only while published", () => {
-    expect(canMarkFulfilled(owner, request())).toBe(true);
-    expect(canMarkFulfilled(admin, request())).toBe(true);
-    expect(canMarkFulfilled(donor, request())).toBe(false);
-    for (const status of ["pending", "fulfilled", "expired", "rejected"] as const) {
+  it("allows marking fulfilled while published, and after the request expired on its own", () => {
+    for (const status of ["published", "expired"] as const) {
+      expect(canMarkFulfilled(owner, request({ status }))).toBe(true);
+      expect(canMarkFulfilled(admin, request({ status }))).toBe(true);
+      expect(canMarkFulfilled(donor, request({ status }))).toBe(false);
+    }
+    for (const status of ["pending", "fulfilled", "rejected"] as const) {
       expect(canMarkFulfilled(owner, request({ status }))).toBe(false);
     }
   });
@@ -109,6 +111,7 @@ describe("canTransition", () => {
     "published>fulfilled",
     "published>rejected",
     "published>expired",
+    "expired>fulfilled",
     "rejected>published",
   ]);
   const pairs = REQUEST_STATUSES.flatMap((from) => REQUEST_STATUSES.map((to) => [from, to] as const));

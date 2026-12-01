@@ -4,7 +4,7 @@ import { SITE } from "@/lib/constants/site";
 import { env } from "@/lib/env";
 import { bumpDailyCounter, readDailyCounter } from "@/lib/security/rate-limit";
 import { ProviderError } from "./retry";
-import { emailBody, emailSubject, type NotifiableRequest } from "./templates";
+import { emailBody, emailSubject, followupBody, followupSubject, type NotifiableRequest } from "./templates";
 
 export interface EmailMessage {
   to: { email: string; name: string };
@@ -87,6 +87,12 @@ export const EmailNotificationService = {
         "List-Unsubscribe-Post": "List-Unsubscribe=One-Click",
       },
     };
+  },
+
+  /** Single transactional message to a requester about their own closed request. */
+  buildFollowup(request: NotifiableRequest, recipient: { email: string; name: string }): EmailMessage {
+    const { html, text } = followupBody(request, recipient.name);
+    return { to: { email: recipient.email, name: recipient.name }, subject: followupSubject(), html, text };
   },
 
   async send(message: EmailMessage, provider: EmailProvider = brevoProvider) {

@@ -57,13 +57,13 @@ export async function NotificationSummary() {
             {failed.map((job) => (
               <li key={job._id.toHexString()} className="flex flex-col gap-1 px-3 py-2.5 text-sm">
                 <div className="flex flex-wrap items-center gap-2">
-                  <Badge tone={job.channel === "email" ? "info" : "neutral"}>
-                    {job.channel === "email" ? (
+                  <Badge tone={job.channel !== "telegram" ? "info" : "neutral"}>
+                    {job.channel !== "telegram" ? (
                       <Mail className="size-3" aria-hidden="true" />
                     ) : (
                       <Send className="size-3" aria-hidden="true" />
                     )}
-                    {job.channel === "email" ? n.email : n.telegram}
+                    {job.channel !== "telegram" ? n.email : n.telegram}
                   </Badge>
                   <span className="text-muted">
                     {interpolate(job.attempts === 1 ? n.attemptOne : n.attemptOther, {

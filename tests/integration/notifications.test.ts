@@ -14,7 +14,8 @@ import {
 } from "@/features/notifications/notification.service";
 import { MAX_ATTEMPTS, ProviderError } from "@/features/notifications/retry";
 import { updateDonorFlags } from "@/features/users/user.repository";
-import { createDonor, createUser, ids, insertRequest, jobsFor } from "./support/fixtures";
+import { expireOutdatedRequests, markRequestFulfilled } from "@/features/requests/request.service";
+import { createDonor, createUser, ids, insertRequest, jobsFor, viewerFor } from "./support/fixtures";
 
 const DAILY_LIMIT = 5; // EMAIL_DAILY_LIMIT in setup.ts
 
@@ -347,5 +348,42 @@ describe("unsubscribe headers", () => {
       "List-Unsubscribe": expect.stringContaining("https://bloodlink.test/api/unsubscribe?u="),
       "List-Unsubscribe-Post": "List-Unsubscribe=One-Click",
     });
+  });
+});
+
+describe("requester follow-up after a request closes on its own", () => {
+  const pastNeededAt = () => new Date(Date.now() - 60_000);
+
+  it("emails the requester once, with a link to confirm, and never again", async () => {
+    const owner = await createUser();
+    const request = await insertRequest(owner, { neededAt: pastNeededAt() });
+    const { provider, sent } = fakeProvider();
+
+    await expireOutdatedRequests();
+    await expireOutdatedRequests();
+    await expect(processNotificationJobs({ emailProvider: provider })).resolves.toMatchObject({ sent: 1 });
+    await processNotificationJobs({ emailProvider: provider });
+
+    expect(sent).toHaveLength(1);
+    expect(sent[0].to.email).toBe(owner.email);
+    expect(sent[0].text).toContain(`https://bloodlink.test/bn/requests/${request._id.toHexString()}`);
+    // A one-off message about their own request: no donor-alert unsubscribe machinery.
+    expect(sent[0].headers).toBeUndefined();
+    const followups = (await jobsFor(request._id)).filter((j) => j.channel === "followup");
+    expect(followups).toMatchObject([{ status: "sent", attempts: 1 }]);
+  });
+
+  it("is cancelled when the requester confirms before it is sent", async () => {
+    const owner = await createUser();
+    const request = await insertRequest(owner, { neededAt: pastNeededAt() });
+    const { provider, sent } = fakeProvider();
+
+    await expireOutdatedRequests();
+    await markRequestFulfilled(await viewerFor(owner), request._id.toHexString());
+    await processNotificationJobs({ emailProvider: provider });
+
+    expect(sent).toHaveLength(0);
+    const followups = (await jobsFor(request._id)).filter((j) => j.channel === "followup");
+    expect(followups).toMatchObject([{ status: "cancelled" }]);
   });
 });

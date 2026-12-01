@@ -16,6 +16,7 @@ import { ALLOWED_DOCUMENT_TYPES } from "@/features/storage/file-validation";
 import { EmailNotificationService } from "@/features/notifications/email.service";
 import {
   cancelRequestNotifications,
+  enqueueOwnerFollowups,
   enqueueRequestNotifications,
 } from "@/features/notifications/notification.service";
 import {
@@ -138,7 +139,9 @@ export async function markRequestFulfilled(viewer: Viewer, id: string) {
   if (!canMarkFulfilled(toActor(viewer), accessInfo(doc))) {
     throw new AppError("Only the person who posted this request can mark it fulfilled.", "FORBIDDEN");
   }
-  const updated = await transitionStatus(doc._id, ["published"], "fulfilled", { fulfilledAt: new Date() });
+  const updated = await transitionStatus(doc._id, ["published", "expired"], "fulfilled", {
+    fulfilledAt: new Date(),
+  });
   if (!updated) throw new AppError("This request is no longer active.", "CONFLICT");
   await cancelRequestNotifications([doc._id], "Request fulfilled");
 }
@@ -187,9 +190,14 @@ export async function dismissRequestReports(_admin: Viewer, id: string): Promise
   await clearRequestReports(new ObjectId(id));
 }
 
-/** Expires requests whose needed date has passed and stops their notifications. */
+/**
+ * Expires requests whose needed date has passed and stops their notifications.
+ * Requesters of requests that had been published get one follow-up email asking
+ * whether they got the blood, so the outcome is recorded without guessing it.
+ */
 export async function expireOutdatedRequests(): Promise<string[]> {
   const ids = await expireOutdated();
   await cancelRequestNotifications(ids, "Request expired");
+  await enqueueOwnerFollowups(ids);
   return ids.map((id) => id.toHexString());
 }

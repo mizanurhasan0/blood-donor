@@ -33,6 +33,7 @@ export function planFailure(
 export const dedupeKeys = {
   email: (requestId: string, recipientId: string) => `email:${requestId}:${recipientId}`,
   telegram: (requestId: string) => `telegram:${requestId}`,
+  followup: (requestId: string) => `followup:${requestId}`,
 };
 
 /** Error raised by a notification provider, classified for the retry policy. */

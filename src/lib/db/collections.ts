@@ -88,7 +88,8 @@ export interface CommentDoc {
   deletedAt: Date | null;
 }
 
-export type NotificationChannel = "email" | "telegram";
+/** "followup" is the one-time email asking a requester whether their closed request was fulfilled. */
+export type NotificationChannel = "email" | "telegram" | "followup";
 export type JobStatus = "pending" | "processing" | "sent" | "failed" | "cancelled";
 
 export interface NotificationJobDoc {

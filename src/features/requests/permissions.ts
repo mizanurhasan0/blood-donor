@@ -24,8 +24,12 @@ export function canManageRequest(actor: Actor | null, request: RequestAccessInfo
   return Boolean(actor && (actor.isAdmin || isOwner(actor, request)));
 }
 
+/**
+ * Requesters often reply only after the needed date, by which time the request
+ * has closed on its own. Confirming the outcome is therefore allowed from "expired" too.
+ */
 export function canMarkFulfilled(actor: Actor | null, request: RequestAccessInfo): boolean {
-  return canManageRequest(actor, request) && request.status === "published";
+  return canManageRequest(actor, request) && (request.status === "published" || request.status === "expired");
 }
 
 export function canRevealPhone(actor: Actor | null, request: RequestAccessInfo): boolean {
@@ -50,7 +54,7 @@ export const TRANSITIONS: Record<RequestStatus, RequestStatus[]> = {
   published: ["fulfilled", "rejected", "expired"],
   rejected: ["published"],
   fulfilled: [],
-  expired: [],
+  expired: ["fulfilled"],
 };
 
 export function canTransition(from: RequestStatus, to: RequestStatus): boolean {

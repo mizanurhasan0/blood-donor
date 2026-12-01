@@ -97,6 +97,46 @@ ${note ? `<tr><td style="padding:14px 0 0;font-size:14px;color:#a7b7c8">${escape
   return { html, text };
 }
 
+export function followupSubject(): string {
+  return copy.followupSubject;
+}
+
+/**
+ * One-time email to the requester after their request closes on its own.
+ * It carries no unsubscribe footer: it is a single transactional message about
+ * their own request, and the link opens the page where they can confirm the outcome.
+ */
+export function followupBody(r: NotifiableRequest, recipientName: string) {
+  const url = requestUrl(r.id);
+  const text = [
+    interpolate(copy.emailGreeting, { name: recipientName }),
+    "",
+    interpolate(copy.followupLead, { bloodGroup: r.bloodGroup, hospital: r.hospitalName }),
+    copy.followupAsk,
+    "",
+    interpolate(copy.emailViewRequest, { url }),
+    "",
+    copy.followupStillNeed,
+  ].join("\n");
+
+  const leadHtml = interpolate(copy.followupLead, {
+    bloodGroup: `<strong style="color:#ff2442">${r.bloodGroup}</strong>`,
+    hospital: `<strong>${escapeHtml(r.hospitalName)}</strong>`,
+  });
+
+  const html = `<!doctype html><html lang="bn"><body style="margin:0;background:#06121d;font-family:'Noto Sans Bengali','Nirmala UI',Vrinda,Arial,sans-serif;color:#f8fafc">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="padding:24px 12px"><tr><td align="center">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;background:#102635;border:1px solid #243b4c;border-radius:16px;padding:28px">
+<tr><td style="font-size:20px;font-weight:bold;padding-bottom:4px">Blood<span style="color:#ff2442">Link</span></td></tr>
+<tr><td style="font-size:15px;color:#a7b7c8;padding-bottom:12px">${interpolate(copy.emailGreeting, { name: escapeHtml(recipientName) })} ${leadHtml}</td></tr>
+<tr><td style="font-size:14px;color:#a7b7c8;padding-bottom:4px">${copy.followupAsk}</td></tr>
+<tr><td style="padding:24px 0"><a href="${url}" style="display:inline-block;background:#ff2442;color:#f8fafc;text-decoration:none;font-weight:bold;padding:12px 24px;border-radius:999px">${copy.followupButton}</a></td></tr>
+<tr><td style="font-size:12px;color:#a7b7c8;line-height:1.5">${copy.followupStillNeed}</td></tr>
+</table></td></tr></table></body></html>`;
+
+  return { html, text };
+}
+
 /** Telegram HTML message. Contains no contact details or documents. */
 export function telegramMessage(r: NotifiableRequest): string {
   const lines = [

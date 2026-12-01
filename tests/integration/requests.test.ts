@@ -230,7 +230,26 @@ describe("markRequestFulfilled", () => {
     expect((await findRequest(request._id))!.status).toBe("published");
   });
 
-  it("only applies to published requests", async () => {
+  it("lets the owner confirm a request that already expired, but not a stranger", async () => {
+    const owner = await createUser();
+    const expired = await insertRequest(owner, {
+      status: "expired",
+      neededAt: new Date(Date.now() - 86_400_000),
+    });
+
+    await expect(
+      markRequestFulfilled(await viewerFor(await createUser()), expired._id.toHexString()),
+    ).rejects.toMatchObject({ code: "FORBIDDEN" });
+    expect((await findRequest(expired._id))!.status).toBe("expired");
+
+    await markRequestFulfilled(await viewerFor(owner), expired._id.toHexString());
+
+    const doc = await findRequest(expired._id);
+    expect(doc!.status).toBe("fulfilled");
+    expect(doc!.fulfilledAt).toBeInstanceOf(Date);
+  });
+
+  it("only applies to published or expired requests", async () => {
     const owner = await createUser();
     const pending = await insertRequest(owner, { status: "pending" });
     await expect(
@@ -251,7 +270,12 @@ describe("expireOutdatedRequests", () => {
     const owner = await createUser();
     const past = new Date(Date.now() - 60_000);
     const outdated = await insertRequest(owner, { neededAt: past });
-    const outdatedPending = await insertRequest(owner, { neededAt: past, status: "pending" });
+    // Never published, so it has no publish date (the fixture would otherwise set one).
+    const outdatedPending = await insertRequest(owner, {
+      neededAt: past,
+      status: "pending",
+      publishedAt: undefined,
+    });
     const alreadyFulfilled = await insertRequest(owner, { neededAt: past, status: "fulfilled" });
     const upcoming = await insertRequest(owner);
     await insertJobs(
@@ -270,9 +294,12 @@ describe("expireOutdatedRequests", () => {
     expect((await findRequest(outdatedPending._id))!.status).toBe("expired");
     expect((await findRequest(alreadyFulfilled._id))!.status).toBe("fulfilled");
     expect((await findRequest(upcoming._id))!.status).toBe("published");
+    // Donor alerts are cancelled; the requester gets one follow-up, but only for a request that was live.
     expect(await jobsFor(outdated._id)).toMatchObject([
-      { status: "cancelled", lastError: "Request expired" },
+      { channel: "telegram", status: "cancelled", lastError: "Request expired" },
+      { channel: "followup", status: "pending", recipientId: owner._id },
     ]);
+    expect(await jobsFor(outdatedPending._id)).toEqual([]);
     expect(await jobsFor(upcoming._id)).toMatchObject([{ status: "pending" }]);
     await expect(expireOutdatedRequests()).resolves.toEqual([]);
   });

@@ -27,6 +27,8 @@ export async function BloodRequestCard({
   const commentsLabel =
     request.commentCount === 1 ? t.requests.card.commentsOne : t.requests.card.commentsOther;
   const urgent = request.urgency === "urgent" && request.status === "published";
+  // Closed without an update: still readable, but visibly muted so it never looks like a live request.
+  const expired = request.status === "expired";
   const districtName = t.geo.districts[request.district];
   const linkLabel = `${interpolate(unitsLabel, { count: formatNumber(request.units, lang) })} · ${districtName} · ${t.requests.card.view} ${t.requests.card.details}`;
 
@@ -35,13 +37,17 @@ export async function BloodRequestCard({
       className={cn(
         "group relative isolate flex min-h-[20rem] flex-col overflow-hidden rounded-[1.25rem] border bg-[#001e30] shadow-card @container transition-[border-color,box-shadow] duration-300 hover:shadow-popover",
         urgent ? "border-brand/65 hover:border-brand/90" : "border-[#00bded]/80 hover:border-[#44d9ff]",
+        expired && "border-outline/80 hover:border-outline",
       )}
       style={{ backgroundImage: "radial-gradient(ellipse at 15% 0%, #002b42 0%, #001e30 65%, #00263b 100%)" }}
     >
       <div className="pointer-events-none absolute inset-0 z-0 overflow-hidden">
         <DistrictMap
           district={request.district}
-          className="absolute inset-y-[-18%] right-[-8%] h-[136%] w-[64%] opacity-85 drop-shadow-[0_0_14px_rgb(47_178_235_/_0.16)] transition-opacity duration-500 group-hover:opacity-100"
+          className={cn(
+            "absolute inset-y-[-18%] right-[-8%] h-[136%] w-[64%] opacity-85 drop-shadow-[0_0_14px_rgb(47_178_235_/_0.16)] transition-opacity duration-500 group-hover:opacity-100",
+            expired && "opacity-35 grayscale group-hover:opacity-55",
+          )}
         />
         <div className="absolute inset-0 bg-linear-to-r from-[#001e30]/85 via-[#001e30]/35 to-transparent" />
         <div className="absolute inset-0 bg-linear-to-t from-[#001e30]/45 via-transparent to-[#001e30]/15" />
@@ -49,7 +55,12 @@ export async function BloodRequestCard({
 
       <div className="relative z-10 flex flex-1 flex-col p-5 pb-10 sm:p-6 sm:pb-10">
         <div className="flex items-center gap-3 sm:gap-6">
-          <BloodDrop id={request.id} group={request.bloodGroup} label={`${t.requests.bloodGroup} ${request.bloodGroup}`} />
+          <BloodDrop
+            id={request.id}
+            group={request.bloodGroup}
+            label={`${t.requests.bloodGroup} ${request.bloodGroup}`}
+            muted={expired}
+          />
           <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2">
             <Heading className="text-xl leading-tight font-semibold sm:text-[clamp(1.5rem,5.25cqw,3.75rem)]">
               {interpolate(unitsLabel, { count: formatNumber(request.units, lang) })}
@@ -63,7 +74,13 @@ export async function BloodRequestCard({
                 )}
               />
             ) : (
-              <RequestStatusBadge status={request.status} className="px-3 text-sm" />
+              <RequestStatusBadge
+                status={request.status}
+                className={cn(
+                  "px-4 py-1 text-[clamp(0.875rem,2.6cqw,1.875rem)]",
+                  expired && "border border-outline bg-elevated text-muted ring-0",
+                )}
+              />
             )}
           </div>
         </div>
@@ -161,11 +178,24 @@ function CardDetailsEdge({ id, label }: { id: string; label: string }) {
   );
 }
 
-function BloodDrop({ id, group, label }: { id: string; group: string; label: string }) {
+function BloodDrop({
+  id,
+  group,
+  label,
+  muted = false,
+}: {
+  id: string;
+  group: string;
+  label: string;
+  muted?: boolean;
+}) {
   const gradientId = `request-blood-drop-${id}`;
   return (
     <span
-      className="relative block h-[clamp(4.25rem,12.2cqw,8rem)] w-[clamp(3rem,9cqw,6rem)] shrink-0 drop-shadow-[0_3px_3px_rgb(0_0_0_/_0.4)]"
+      className={cn(
+        "relative block h-[clamp(4.25rem,12.2cqw,8rem)] w-[clamp(3rem,9cqw,6rem)] shrink-0 drop-shadow-[0_3px_3px_rgb(0_0_0_/_0.4)]",
+        muted && "opacity-70 grayscale",
+      )}
       role="img"
       aria-label={label}
     >
