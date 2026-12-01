@@ -1,4 +1,4 @@
-// Seeds realistic test data into the LOCAL development database.
+// Seeds realistic test data into the development database (a local one by default).
 //
 // Every seeded document carries seedBatch: "dev-seed-v1". Running the script again
 // replaces only that data, so real accounts (e.g. your Google sign-in) are never touched.
@@ -23,10 +23,18 @@ if (!uri || !dataKey) {
   console.error("MONGODB_URI and DATA_ENCRYPTION_KEY must be set (run through npm run seed:dev).");
   process.exit(1);
 }
-// Safety: only ever seed a database on this machine.
-if (!/^mongodb:\/\/(127\.0\.0\.1|localhost)(:\d+)?(\/|$)/.test(uri)) {
-  console.error("Refusing to seed: MONGODB_URI does not point at a local database.");
+// Safety: only seed a database on this machine, unless this one run explicitly opts in
+// with SEED_ALLOW_REMOTE=1 (for example a dev database on Atlas). Not set in .env.local.
+const isLocal = /^mongodb:\/\/(127\.0\.0\.1|localhost)(:\d+)?(\/|$)/.test(uri);
+if (!isLocal && process.env.SEED_ALLOW_REMOTE !== "1") {
+  console.error(
+    "Refusing to seed: MONGODB_URI does not point at a local database. To seed a remote dev database on purpose, run with SEED_ALLOW_REMOTE=1.",
+  );
   process.exit(1);
+}
+if (!isLocal) {
+  // Print only the host, never the credentials.
+  console.log(`SEED_ALLOW_REMOTE=1: seeding remote host ${uri.split("@").pop().split(/[/?]/)[0]}`);
 }
 
 // Deterministic randomness, so the same run always produces the same records.
