@@ -4,7 +4,14 @@ import { SITE } from "@/lib/constants/site";
 import { env } from "@/lib/env";
 import { bumpDailyCounter, readDailyCounter } from "@/lib/security/rate-limit";
 import { ProviderError } from "./retry";
-import { emailBody, emailSubject, followupBody, followupSubject, type NotifiableRequest } from "./templates";
+import {
+  donorDecisionEmail,
+  emailBody,
+  emailSubject,
+  followupBody,
+  followupSubject,
+  type NotifiableRequest,
+} from "./templates";
 
 export interface EmailMessage {
   to: { email: string; name: string };
@@ -93,6 +100,16 @@ export const EmailNotificationService = {
   buildFollowup(request: NotifiableRequest, recipient: { email: string; name: string }): EmailMessage {
     const { html, text } = followupBody(request, recipient.name);
     return { to: { email: recipient.email, name: recipient.name }, subject: followupSubject(), html, text };
+  },
+
+  /** Tells a donor whether an admin approved their registration. */
+  buildDonorDecision(
+    recipient: { email: string; name: string },
+    decision: "approved" | "rejected",
+    note: string,
+  ): EmailMessage {
+    const { subject, html, text } = donorDecisionEmail(recipient.name, decision, note);
+    return { to: recipient, subject, html, text };
   },
 
   async send(message: EmailMessage, provider: EmailProvider = brevoProvider) {

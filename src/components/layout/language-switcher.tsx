@@ -35,7 +35,10 @@ export function LanguageSwitcher({
       <div
         role="group"
         aria-label={t.common.switchLanguage}
-        className={cn("grid grid-cols-2 gap-1 rounded-2xl border border-outline/80 bg-background/60 p-1", className)}
+        className={cn(
+          "grid grid-cols-2 gap-1 rounded-2xl border border-outline/80 bg-background/60 p-1",
+          className,
+        )}
       >
         {(["en", "bn"] as const).map((locale) => (
           <button
@@ -78,7 +81,12 @@ export function LanguageSwitcher({
 
 function LanguageFlag({ locale }: { locale: Locale }) {
   return (
-    <svg viewBox="0 0 60 40" className="h-4 w-6 shrink-0 overflow-hidden rounded-[3px] ring-1 ring-white/15" aria-hidden="true" focusable="false">
+    <svg
+      viewBox="0 0 60 40"
+      className="h-4 w-6 shrink-0 overflow-hidden rounded-[3px] ring-1 ring-white/15"
+      aria-hidden="true"
+      focusable="false"
+    >
       {locale === "bn" ? (
         <>
           <path fill="#006a4e" d="M0 0h60v40H0z" />

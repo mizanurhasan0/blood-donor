@@ -1,12 +1,19 @@
 import { ObjectId } from "mongodb";
-import { describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { collections } from "@/lib/db/collections";
 import { saveDonorProfileAction } from "@/features/donors/actions";
 import { reviewDonorAction } from "@/features/moderation/actions";
+import { listInbox } from "@/features/notifications/inbox.repository";
 import { revealContactPhone } from "@/features/requests/request.service";
 import { countDonors, findMatchingDonors } from "@/features/users/user.repository";
 import { createDonor, createUser, insertRequest, viewerFor } from "./support/fixtures";
 import { signInAs } from "./support/session";
+
+const sent = vi.fn(async () => new Response(JSON.stringify({ messageId: "test" }), { status: 201 }));
+beforeEach(() => {
+  sent.mockClear();
+  vi.stubGlobal("fetch", sent);
+});
 
 const profile = {
   fullName: "Rahim Uddin",
@@ -72,5 +79,21 @@ describe("donor approval", () => {
     await saveDonorProfileAction(profile);
     const stored = await (await collections()).users.findOne({ _id: donor._id });
     expect(stored!.donorProfile!.approval).toEqual({ status: "pending" });
+  });
+
+  it("tells admins about a waiting donor once, and the donor about the decision", async () => {
+    const admin = await createUser({ role: "admin" });
+    const donor = await createUser();
+    signInAs(donor);
+    await saveDonorProfileAction(profile);
+    await saveDonorProfileAction(profile);
+    expect((await listInbox(admin._id)).map((n) => n.type)).toEqual(["donor_submitted"]);
+
+    signInAs(admin);
+    await reviewDonorAction(donor._id.toHexString(), "rejected", "Number unreachable");
+    expect(await listInbox(donor._id)).toMatchObject([
+      { type: "donor_rejected", excerpt: "Number unreachable" },
+    ]);
+    expect(sent).toHaveBeenCalledTimes(1);
   });
 });

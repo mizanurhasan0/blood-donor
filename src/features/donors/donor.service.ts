@@ -16,6 +16,7 @@ import {
   deleteCommentsForRequests,
   softDeleteCommentsByAuthor,
 } from "@/features/comments/comment.repository";
+import { announcePendingDonor } from "@/features/notifications/inbox.service";
 import { deleteJobsForRequests } from "@/features/notifications/notification.repository";
 import { TelegramService } from "@/features/notifications/telegram.service";
 import { deleteRequests, findRequestsByCreator } from "@/features/requests/request.repository";
@@ -81,6 +82,15 @@ export async function saveProfile(viewer: Viewer, values: DonorProfileValues): P
     ...(telegramJoin ? { telegramJoin } : {}),
     ...(approval ? { approval } : {}),
   });
+  // Only the move into waiting is news; saving again while waiting is not.
+  if (approval?.status === "pending" && current?.approval?.status !== "pending") {
+    await announcePendingDonor({
+      userId: viewer.objectId,
+      name: values.fullName,
+      bloodGroup: values.bloodGroup,
+      district: values.district,
+    });
+  }
 }
 
 /** Form defaults for editing, with the stored phone decrypted for its owner only. */

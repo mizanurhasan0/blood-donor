@@ -105,14 +105,17 @@ export function ProfileMenu({ name, avatar, role }: ProfileMenuProps) {
           </div>
           {divider}
           <LocalizedLink href="/account" className={cn(itemClasses, "group py-2.5")}>
-            <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-info/10 text-info ring-1 ring-inset ring-info/15">
+            <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-info/10 text-info ring-1 ring-info/15 ring-inset">
               <UserRound className="size-[1.125rem]" aria-hidden="true" />
             </span>
             <span className="flex min-w-0 flex-1 flex-col gap-0.5">
               <span>{t.nav.account}</span>
               <span className="truncate text-xs font-normal text-muted">{name}</span>
             </span>
-            <ChevronRight className="size-4 shrink-0 text-muted transition-colors group-hover:text-foreground" aria-hidden="true" />
+            <ChevronRight
+              className="size-4 shrink-0 text-muted transition-colors group-hover:text-foreground"
+              aria-hidden="true"
+            />
           </LocalizedLink>
           {role === "admin" && (
             <LocalizedLink href="/admin/requests" className={itemClasses}>
@@ -131,7 +134,10 @@ export function ProfileMenu({ name, avatar, role }: ProfileMenuProps) {
           {divider}
           <form action={signOutAction}>
             <input type="hidden" name="redirectTo" value={localizedPath(lang, "/")} />
-            <button type="submit" className="group flex min-h-12 w-full items-center gap-3 rounded-xl border border-brand/15 bg-brand/5 px-3 py-2 text-sm font-medium text-brand-bright transition-colors hover:border-brand/35 hover:bg-brand/12">
+            <button
+              type="submit"
+              className="group flex min-h-12 w-full items-center gap-3 rounded-xl border border-brand/15 bg-brand/5 px-3 py-2 text-sm font-medium text-brand-bright transition-colors hover:border-brand/35 hover:bg-brand/12"
+            >
               <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-brand/10 transition-colors group-hover:bg-brand/15">
                 <LogOut className="size-[1.125rem]" aria-hidden="true" />
               </span>

@@ -8,6 +8,7 @@ import { AppError } from "@/lib/utils/result";
 import { objectIdSchema } from "@/lib/validators/common";
 import { requireAdmin } from "@/features/auth/viewer";
 import { clearCommentReports } from "@/features/comments/comment.repository";
+import { announceDonorDecision } from "@/features/notifications/inbox.service";
 import { invalidateRequests } from "@/features/requests/cache";
 import { approveRequest, dismissRequestReports, rejectRequest } from "@/features/requests/request.service";
 import { reviewDonor, reviewTelegramJoin } from "@/features/users/user.repository";
@@ -40,6 +41,7 @@ export async function reviewDonorAction(userId: string, decision: "approved" | "
     if (!(await reviewDonor(id, admin.objectId, status, reason))) {
       throw new AppError("This request was already handled.", "INVALID");
     }
+    await announceDonorDecision(id, status, reason);
     invalidateRequests([], "immediate");
     refresh();
   });

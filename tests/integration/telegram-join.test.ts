@@ -1,10 +1,16 @@
 import type { ObjectId } from "mongodb";
-import { describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { collections } from "@/lib/db/collections";
 import { saveDonorProfileAction } from "@/features/donors/actions";
 import { reviewDonorAction, reviewTelegramJoinAction } from "@/features/moderation/actions";
 import { createUser } from "./support/fixtures";
 import { signInAs } from "./support/session";
+
+const sent = vi.fn(async () => new Response(JSON.stringify({ messageId: "test" }), { status: 201 }));
+beforeEach(() => {
+  sent.mockClear();
+  vi.stubGlobal("fetch", sent);
+});
 
 const profile = {
   fullName: "Rahim Uddin",

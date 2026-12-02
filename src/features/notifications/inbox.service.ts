@@ -1,7 +1,9 @@
 import "server-only";
 import { ObjectId } from "mongodb";
 import { collections, type BloodRequestDoc, type CommentDoc, type InboxDoc } from "@/lib/db/collections";
+import { isConfigured } from "@/lib/env";
 import { findRequestById } from "@/features/requests/request.repository";
+import { EmailNotificationService } from "./email.service";
 import { countUnread, insertInbox, listInbox, markInboxRead, type NewInboxItem } from "./inbox.repository";
 import type { InboxItem, InboxSnapshot } from "./inbox.types";
 import { enqueueAdminAlert } from "./notification.service";
@@ -12,7 +14,7 @@ export function toInboxItem(doc: InboxDoc): InboxItem {
   return {
     id: doc._id.toHexString(),
     type: doc.type,
-    requestId: doc.requestId.toHexString(),
+    requestId: doc.requestId?.toHexString(),
     actorName: doc.actorName,
     bloodGroup: doc.bloodGroup,
     hospitalName: doc.hospitalName,
@@ -84,6 +86,70 @@ export async function notifyOwnerOfComment(
       excerpt,
     },
   ]);
+}
+
+type DonorFacts = Pick<InboxDoc, "bloodGroup" | "district"> & { userId: ObjectId; name: string };
+
+/** Tells every other moderator that a donor is waiting for approval. Best effort. */
+export async function announcePendingDonor(donor: DonorFacts): Promise<void> {
+  try {
+    const { users } = await collections();
+    const admins = await users
+      .find({ role: "admin", _id: { $ne: donor.userId } }, { projection: { _id: 1 } })
+      .toArray();
+    const now = new Date();
+    await insertInbox(
+      admins.map((admin) => ({
+        recipientId: admin._id,
+        type: "donor_submitted" as const,
+        dedupeKey: `donor:${donor.userId.toHexString()}:${now.getTime()}:${admin._id.toHexString()}`,
+        actorName: donor.name,
+        bloodGroup: donor.bloodGroup,
+        district: donor.district,
+        createdAt: now,
+      })),
+    );
+  } catch (error) {
+    console.error("[inbox] could not announce a pending donor", error);
+  }
+}
+
+/**
+ * Tells a donor what an admin decided, in the bell and by email. The email goes out whatever the
+ * alert preference: it answers their own registration. Best effort, like the others.
+ */
+export async function announceDonorDecision(
+  userId: ObjectId,
+  decision: "approved" | "rejected",
+  note: string,
+): Promise<void> {
+  try {
+    const { users } = await collections();
+    const user = await users.findOne({ _id: userId });
+    const profile = user?.donorProfile;
+    if (!user || !profile) return;
+    const now = new Date();
+    await insertInbox([
+      {
+        recipientId: userId,
+        type: decision === "approved" ? "donor_approved" : "donor_rejected",
+        dedupeKey: `donor-decision:${userId.toHexString()}:${now.getTime()}`,
+        actorName: profile.fullName,
+        bloodGroup: profile.bloodGroup,
+        district: profile.district,
+        excerpt: decision === "rejected" && note ? note : undefined,
+        createdAt: now,
+      },
+    ]);
+    if (isConfigured("email")) {
+      const recipient = { email: user.email, name: profile.fullName };
+      await EmailNotificationService.send(
+        EmailNotificationService.buildDonorDecision(recipient, decision, note),
+      );
+    }
+  } catch (error) {
+    console.error("[inbox] could not announce a donor decision", error);
+  }
 }
 
 /**

@@ -139,24 +139,26 @@ export interface NotificationJobDoc {
 }
 
 /** What an in-app notification is about. */
-export type InboxType = "request_submitted" | "comment_received";
+export type InboxType =
+  "request_submitted" | "comment_received" | "donor_submitted" | "donor_approved" | "donor_rejected";
 
 /**
  * One in-app notification for one person (the bell in the header). Request details are
  * copied in so the list renders without extra lookups; no contact details are ever stored here.
  */
+/** Donor notifications have no request, so the request fields are absent on them. */
 export interface InboxDoc {
   _id: ObjectId;
   recipientId: ObjectId;
   type: InboxType;
-  requestId: ObjectId;
+  requestId?: ObjectId;
   /** Makes creation idempotent: the same event never notifies the same person twice. */
   dedupeKey: string;
   actorName: string;
   bloodGroup: BloodGroup;
-  hospitalName: string;
+  hospitalName?: string;
   district: string;
-  urgency: Urgency;
+  urgency?: Urgency;
   excerpt?: string;
   createdAt: Date;
   readAt: Date | null;

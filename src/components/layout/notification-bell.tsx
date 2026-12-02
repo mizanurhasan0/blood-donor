@@ -91,17 +91,28 @@ export function NotificationBell() {
     [t.geo.districts],
   );
   const titleOf = useCallback(
-    (item: InboxItem) =>
-      item.type === "request_submitted"
-        ? copy.requestSubmitted
-        : interpolate(copy.commentReceived, { name: item.actorName }),
+    (item: InboxItem) => {
+      const titles = {
+        request_submitted: copy.requestSubmitted,
+        comment_received: copy.commentReceived,
+        donor_submitted: copy.donorSubmitted,
+        donor_approved: copy.donorApproved,
+        donor_rejected: copy.donorRejected,
+      };
+      return interpolate(titles[item.type], { name: item.actorName });
+    },
     [copy],
   );
   const bodyOf = useCallback(
-    (item: InboxItem) =>
-      item.type === "comment_received" && item.excerpt
-        ? item.excerpt
-        : `${item.bloodGroup} · ${item.hospitalName}, ${districtName(item.district)}`,
+    (item: InboxItem) => {
+      if ((item.type === "comment_received" || item.type === "donor_rejected") && item.excerpt) {
+        return item.excerpt;
+      }
+      const place = districtName(item.district);
+      return item.hospitalName
+        ? `${item.bloodGroup} · ${item.hospitalName}, ${place}`
+        : `${item.bloodGroup} · ${place}`;
+    },
     [districtName],
   );
 
@@ -238,7 +249,8 @@ export function NotificationBell() {
     markOneRead(item);
     setOpen(false);
     // The queue is server-rendered: if we are already on it, refresh so the new request shows up.
-    if (item.type === "request_submitted" && pathname.endsWith("/admin/requests")) router.refresh();
+    const queued = item.type === "request_submitted" || item.type === "donor_submitted";
+    if (queued && pathname.endsWith("/admin/requests")) router.refresh();
   }
 
   function markAllRead() {

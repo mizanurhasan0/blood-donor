@@ -52,7 +52,7 @@ describe("new request notifications for moderators", () => {
           readAt: null,
         },
       ]);
-      expect(items[0].requestId.toHexString()).toBe(id);
+      expect(items[0].requestId?.toHexString()).toBe(id);
       // Contact details never leave the request itself.
       expect(JSON.stringify(items[0])).not.toContain(PHONE);
     }

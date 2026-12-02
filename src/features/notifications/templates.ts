@@ -153,6 +153,21 @@ export function followupBody(r: NotifiableRequest, recipientName: string) {
   return { html, text };
 }
 
+/** A donor's registration was decided. Transactional, so there is no unsubscribe footer. */
+export function donorDecisionEmail(name: string, decision: "approved" | "rejected", note: string) {
+  const approved = decision === "approved";
+  const subject = approved ? copy.donorApprovedSubject : copy.donorRejectedSubject;
+  const lead = approved ? copy.donorApprovedLead : copy.donorRejectedLead;
+  const reason = !approved && note ? interpolate(copy.donorRejectedReason, { reason: note }) : "";
+  const url = `${SITE.url}/bn/account`;
+  const greeting = interpolate(copy.emailGreeting, { name });
+  const text = [greeting, "", lead, reason, "", url].join("\n");
+  const html = `<!doctype html><html lang="bn"><body style="font-family:'Noto Sans Bengali','Nirmala UI',Vrinda,Arial,sans-serif">
+<p>${escapeHtml(greeting)}</p><p>${lead}</p>${reason ? `<p>${escapeHtml(reason)}</p>` : ""}
+<p><a href="${url}">${copy.donorDecisionButton}</a></p></body></html>`;
+  return { subject, html, text };
+}
+
 /** Telegram HTML message. Contains no contact details or documents. */
 export function telegramMessage(r: NotifiableRequest): string {
   const lines = [

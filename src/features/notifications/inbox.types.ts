@@ -6,12 +6,12 @@ import type { InboxType } from "@/lib/db/collections";
 export interface InboxItem {
   id: string;
   type: InboxType;
-  requestId: string;
+  requestId?: string;
   actorName: string;
   bloodGroup: BloodGroup;
-  hospitalName: string;
+  hospitalName?: string;
   district: string;
-  urgency: Urgency;
+  urgency?: Urgency;
   excerpt?: string;
   createdAt: string;
   read: boolean;
@@ -22,9 +22,10 @@ export interface InboxSnapshot {
   unread: number;
 }
 
-/** Where a notification leads: moderators land on the queue with Approve/Reject, owners on their request. */
+/** Where a notification leads: moderators land on the queue to act, everyone else on their own page. */
 export function inboxHref(item: Pick<InboxItem, "type" | "requestId">): string {
-  return item.type === "request_submitted"
-    ? `/admin/requests#request-${item.requestId}`
-    : `/requests/${item.requestId}`;
+  if (item.type === "donor_submitted") return "/admin/requests?view=donors";
+  if (item.type === "donor_approved" || item.type === "donor_rejected") return "/account";
+  if (item.type === "request_submitted") return `/admin/requests#request-${item.requestId}`;
+  return `/requests/${item.requestId}`;
 }

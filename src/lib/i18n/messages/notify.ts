@@ -32,6 +32,14 @@ export const en = {
   adminAlertTitle: "New blood request awaiting review",
   adminAlertUrgent: " · URGENT",
   adminAlertReview: "Review it here:",
+  // Email to a donor once an admin has decided on their registration
+  donorApprovedSubject: "You are now an approved blood donor",
+  donorApprovedLead:
+    "An admin approved your donor registration. You can now receive alerts and see contact numbers.",
+  donorRejectedSubject: "Your donor registration was not approved",
+  donorRejectedLead: "Please correct your details and save them to ask again.",
+  donorRejectedReason: "Reason: {reason}",
+  donorDecisionButton: "Open my account",
   safetyNotice:
     "Blood group matching only finds potential volunteers. Final screening, compatibility testing and donation eligibility are decided by medical staff. Never pay or accept payment for blood.",
 
@@ -81,6 +89,14 @@ export const bn: typeof en = {
   adminAlertTitle: "যাচাইয়ের অপেক্ষায় নতুন রক্তের অনুরোধ",
   adminAlertUrgent: " · জরুরি",
   adminAlertReview: "যাচাই করুন:",
+  // Email to a donor once an admin has decided on their registration
+  donorApprovedSubject: "আপনি এখন অনুমোদিত রক্তদাতা",
+  donorApprovedLead:
+    "অ্যাডমিন আপনার রক্তদাতা নিবন্ধন অনুমোদন করেছেন। এখন সতর্কবার্তা পাবেন ও যোগাযোগের নম্বর দেখতে পারবেন।",
+  donorRejectedSubject: "আপনার রক্তদাতা নিবন্ধন অনুমোদিত হয়নি",
+  donorRejectedLead: "তথ্য ঠিক করে সংরক্ষণ করলে আবার যাচাই করা হবে।",
+  donorRejectedReason: "কারণ: {reason}",
+  donorDecisionButton: "আমার অ্যাকাউন্ট খুলুন",
   safetyNotice:
     "রক্তের গ্রুপ মিলিয়ে শুধু সম্ভাব্য স্বেচ্ছাসেবক খোঁজা যায়। চূড়ান্ত পরীক্ষা, রক্তের সামঞ্জস্য যাচাই এবং রক্ত দেওয়ার যোগ্যতা চিকিৎসাকর্মীরা নির্ধারণ করেন। রক্তের বিনিময়ে কখনো টাকা দেবেন না বা নেবেন না।",
 
