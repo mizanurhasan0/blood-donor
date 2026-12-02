@@ -1,8 +1,15 @@
 "use client";
 
 import { Search, SlidersHorizontal } from "lucide-react";
-import { useEffect, useEffectEvent, useId, useMemo, useState, type ReactNode } from "react";
-import { BloodDropShape } from "@/components/layout/logo";
+import {
+  useEffect,
+  useEffectEvent,
+  useId,
+  useMemo,
+  useState,
+  type CSSProperties,
+  type ReactNode,
+} from "react";
 import { Combobox } from "@/components/ui/combobox";
 import { Field, Input } from "@/components/ui/field";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -15,8 +22,17 @@ import { useLocale, useT } from "@/lib/i18n/locale-context";
 import { cn } from "@/lib/utils/cn";
 import { useRequestFilters } from "../hooks/use-request-filters";
 
-const tileClasses =
-  "relative flex min-h-16 items-center justify-center rounded-button border px-2 py-2 transition-colors";
+/** Turns the shared dark form controls light inside the white search bar. */
+const lightBar = {
+  "--color-surface": "#ffffff",
+  "--color-elevated": "#eef2f7",
+  "--color-foreground": "#0f172a",
+  "--color-muted": "#64748b",
+  "--color-outline": "#e2e8f0",
+} as CSSProperties;
+
+const chipClasses =
+  "inline-flex min-h-11 items-center rounded-pill border px-5 text-sm font-medium transition-colors";
 
 /**
  * URL-driven filters for /requests. Must render under <Suspense> because it
@@ -27,7 +43,7 @@ export function BloodRequestFilters({ action }: { action?: ReactNode }) {
   const t = useT();
   const { lang } = useLocale();
   const f = t.requests.filters;
-  const { filters, activeCount, isPending, setFilter } = useRequestFilters();
+  const { filters, isPending, setFilter, setFilters } = useRequestFilters();
   const [open, setOpen] = useState(false);
   const panelId = useId();
   const districtOptions = useMemo(
@@ -39,38 +55,72 @@ export function BloodRequestFilters({ action }: { action?: ReactNode }) {
       })),
     [t],
   );
+  // Filters that live only in the extra panel, so its button can show that something is set there.
+  const hidden = [filters.urgency === "normal", filters.needed === "3d", filters.status === "expired"].filter(
+    Boolean,
+  ).length;
+  const allActive = !filters.urgency && !filters.needed && filters.status === "published";
+  const chips = [
+    {
+      label: f.allActive,
+      active: allActive,
+      apply: () => setFilters({ urgency: "", needed: "", status: "" }),
+    },
+    {
+      label: f.urgentOnly,
+      active: filters.urgency === "urgent",
+      apply: () => setFilter("urgency", filters.urgency === "urgent" ? "" : "urgent"),
+    },
+    {
+      label: f.neededToday,
+      active: filters.needed === "today",
+      apply: () => setFilter("needed", filters.needed === "today" ? "" : "today"),
+    },
+    {
+      label: f.thisWeek,
+      active: filters.needed === "7d",
+      apply: () => setFilter("needed", filters.needed === "7d" ? "" : "7d"),
+    },
+    {
+      label: t.requests.status.fulfilled,
+      active: filters.status === "fulfilled",
+      apply: () => setFilter("status", filters.status === "fulfilled" ? "" : "fulfilled"),
+    },
+  ];
 
   return (
+    // No overflow-hidden here: the district list has to be able to hang below the panel.
     <section
       aria-label={f.label}
       data-pending={isPending || undefined}
-      className="rounded-card border border-outline/70 bg-card/60 p-4 shadow-card sm:p-5"
+      className="relative rounded-[1.75rem] border border-outline/70 bg-card/60 shadow-card"
     >
-      <div className="flex items-center gap-3">
-        <SearchBox value={filters.q ?? ""} onSearch={(q) => setFilter("q", q)} />
-        <button
-          type="button"
-          aria-expanded={open}
-          aria-controls={panelId}
-          onClick={() => setOpen((v) => !v)}
-          className="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-2 rounded-button border border-outline px-3 text-sm font-medium transition-colors hover:border-muted lg:hidden"
+      <WaveBackground />
+      <div className="relative z-10 flex flex-col items-center gap-5 px-4 pt-6 pb-16 sm:px-8 sm:pt-8">
+        <div
+          style={lightBar}
+          className="relative z-20 flex w-full flex-col gap-1 rounded-[1.5rem] bg-white p-2 text-slate-900 md:flex-row md:items-center md:rounded-pill"
         >
-          <SlidersHorizontal className="size-4" aria-hidden="true" />
-          <span className="sr-only sm:not-sr-only">{f.button}</span>
-          {activeCount > 0 && (
-            <span className="grid min-w-5 place-items-center rounded-pill bg-brand-strong px-1.5 text-xs leading-5 font-semibold">
-              {formatNumber(activeCount, lang)}
-              <span className="sr-only"> {f.activeSr}</span>
-            </span>
-          )}
-        </button>
-        {action}
-      </div>
-
-      <div id={panelId} className={cn(open ? "flex" : "hidden", "mt-4 flex-col gap-4 lg:flex")}>
-        <BloodGroupPicker value={filters.bloodGroup} onChange={(v) => setFilter("bloodGroup", v)} />
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          <Field id="filter-district" label={f.district}>
+          <SearchBox value={filters.q ?? ""} onSearch={(q) => setFilter("q", q)} />
+          <div className="md:w-40 md:border-l md:border-slate-200">
+            <label htmlFor="filter-group" className="sr-only">
+              {t.requests.bloodGroup}
+            </label>
+            <SelectMenu
+              id="filter-group"
+              className="border-transparent"
+              value={filters.bloodGroup ?? ""}
+              onValueChange={(value) => setFilter("bloodGroup", value)}
+              options={[
+                { value: "", label: f.anyGroup },
+                ...BLOOD_GROUPS.map((group) => ({ value: group, label: group })),
+              ]}
+            />
+          </div>
+          <div className="md:w-52 md:border-l md:border-slate-200 [&_input]:border-transparent">
+            <label htmlFor="filter-district" className="sr-only">
+              {f.district}
+            </label>
             <Combobox
               id="filter-district"
               value={filters.district ?? ""}
@@ -79,7 +129,45 @@ export function BloodRequestFilters({ action }: { action?: ReactNode }) {
               placeholder={f.anyDistrict}
               clearable
             />
-          </Field>
+          </div>
+        </div>
+
+        <div className="flex flex-wrap justify-center gap-2">
+          {chips.map((chip) => (
+            <button
+              key={chip.label}
+              type="button"
+              aria-pressed={chip.active}
+              onClick={chip.apply}
+              className={cn(
+                chipClasses,
+                chip.active
+                  ? "border-brand-bright bg-brand-strong text-white"
+                  : "border-outline bg-surface hover:border-muted",
+              )}
+            >
+              {chip.label}
+            </button>
+          ))}
+          <button
+            type="button"
+            aria-expanded={open}
+            aria-controls={panelId}
+            onClick={() => setOpen((v) => !v)}
+            className={cn(chipClasses, "gap-2 border-outline bg-surface hover:border-muted")}
+          >
+            <SlidersHorizontal className="size-4" aria-hidden="true" />
+            {f.more}
+            {hidden > 0 && (
+              <span className="grid min-w-5 place-items-center rounded-pill bg-brand-strong px-1.5 text-xs leading-5 font-semibold">
+                {formatNumber(hidden, lang)}
+                <span className="sr-only"> {f.activeSr}</span>
+              </span>
+            )}
+          </button>
+        </div>
+
+        <div id={panelId} className={cn(open ? "grid" : "hidden", "w-full gap-3 sm:grid-cols-3")}>
           <Field id="filter-urgency" label={f.urgency}>
             <SelectMenu
               id="filter-urgency"
@@ -118,12 +206,48 @@ export function BloodRequestFilters({ action }: { action?: ReactNode }) {
             />
           </Field>
         </div>
+
+        {action}
       </div>
 
       <p aria-live="polite" className="sr-only">
         {isPending ? f.updatingResults : ""}
       </p>
     </section>
+  );
+}
+
+/** Two layers of blood flowing along the bottom. Each path holds two periods, so sliding half loops. */
+function WaveBackground() {
+  const layers = [
+    {
+      path: "M0 40q150-45 300 0t300 0t300 0t300 0t300 0t300 0t300 0t300 0V110H0Z",
+      color: "#8f0620",
+      seconds: 14,
+    },
+    {
+      path: "M0 66q150 40 300 0t300 0t300 0t300 0t300 0t300 0t300 0t300 0V110H0Z",
+      color: "#d10f35",
+      seconds: 9,
+    },
+  ];
+  return (
+    <div
+      aria-hidden="true"
+      className="pointer-events-none absolute inset-0 overflow-hidden rounded-[1.75rem]"
+    >
+      {layers.map((layer) => (
+        <svg
+          key={layer.color}
+          viewBox="0 0 2400 110"
+          preserveAspectRatio="none"
+          className="absolute bottom-0 left-0 h-20 w-[200%] animate-wave opacity-60"
+          style={{ animationDuration: `${layer.seconds}s` }}
+        >
+          <path d={layer.path} fill={layer.color} />
+        </svg>
+      ))}
+    </div>
   );
 }
 
@@ -150,7 +274,7 @@ function SearchBox({ value, onSearch }: { value: string; onSearch: (q: string) =
   return (
     <form
       role="search"
-      className="relative min-w-0 flex-1"
+      className="relative flex min-w-0 flex-1 items-center gap-2 [&_input]:border-transparent"
       onSubmit={(e) => {
         e.preventDefault();
         if (text.trim() !== value) onSearch(text.trim());
@@ -184,80 +308,30 @@ function SearchBox({ value, onSearch }: { value: string; onSearch: (q: string) =
         enterKeyHint="search"
         className="pl-10"
       />
+      <button
+        type="submit"
+        className="order-last grid size-11 shrink-0 place-items-center rounded-pill bg-brand-strong text-white transition-colors hover:bg-brand-strong-hover md:hidden"
+      >
+        <Search className="size-5" aria-hidden="true" />
+        <span className="sr-only">{t.common.search}</span>
+      </button>
     </form>
-  );
-}
-
-/** Blood group tiles with a drop icon each; tapping the selected tile clears the filter. */
-function BloodGroupPicker({ value, onChange }: { value?: string; onChange: (value: string) => void }) {
-  const t = useT();
-  return (
-    <fieldset>
-      <legend className="mb-2 text-sm font-medium">{t.requests.bloodGroup}</legend>
-      <div className="grid grid-cols-3 gap-2 sm:grid-cols-5 lg:grid-cols-9">
-        {["", ...BLOOD_GROUPS].map((group) => {
-          const active = (value ?? "") === group;
-          return (
-            <button
-              key={group || "any"}
-              type="button"
-              aria-pressed={active}
-              onClick={() => onChange(active ? "" : group)}
-              className={cn(
-                tileClasses,
-                active
-                  ? "border-brand-strong bg-brand-strong/10"
-                  : "border-outline bg-surface hover:border-muted",
-              )}
-            >
-              {group ? (
-                /* The group letters sit inside the drop, so the drop is the visual tile. */
-                <span className="relative inline-flex h-14">
-                  <BloodDropShape
-                    className={cn("h-full w-auto", active ? "text-foreground" : "text-brand-strong")}
-                  />
-                  <span
-                    className={cn(
-                      "absolute inset-x-0 bottom-3 text-center text-base leading-none font-bold",
-                      active ? "text-background" : "text-foreground",
-                    )}
-                  >
-                    {group}
-                  </span>
-                </span>
-              ) : (
-                <span className={cn("text-base font-bold", active ? "text-brand-bright" : "text-muted")}>
-                  {t.requests.filters.any}
-                </span>
-              )}
-            </button>
-          );
-        })}
-      </div>
-    </fieldset>
   );
 }
 
 export function BloodRequestFiltersSkeleton() {
   return (
-    <div aria-hidden="true" className="rounded-card border border-outline/70 bg-card/60 p-4 sm:p-5">
-      <div className="flex gap-3">
-        <Skeleton className="h-11 flex-1" />
-        <Skeleton className="h-11 w-11 shrink-0 lg:hidden" />
-        <Skeleton className="h-11 w-24 shrink-0 sm:w-36" />
+    <div
+      aria-hidden="true"
+      className="flex flex-col items-center gap-5 rounded-[1.75rem] border border-outline/70 bg-card/60 px-4 pt-6 pb-16 sm:px-8 sm:pt-8"
+    >
+      <Skeleton className="h-15 w-full rounded-pill" />
+      <div className="flex flex-wrap justify-center gap-2">
+        {Array.from({ length: 6 }, (_, i) => (
+          <Skeleton key={i} className="h-11 w-28 rounded-pill" />
+        ))}
       </div>
-      <div className="mt-4 hidden flex-col gap-4 lg:flex">
-        <div className="grid grid-cols-9 gap-2">
-          {Array.from({ length: 9 }, (_, i) => (
-            <Skeleton key={i} className="h-14" />
-          ))}
-        </div>
-        <div className="grid grid-cols-4 gap-3">
-          {Array.from({ length: 4 }, (_, i) => (
-            <Skeleton key={i} className="h-[4.25rem]" />
-          ))}
-        </div>
-      </div>
+      <Skeleton className="h-11 w-40 rounded-pill" />
     </div>
   );
 }

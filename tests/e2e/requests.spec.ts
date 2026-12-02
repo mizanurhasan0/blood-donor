@@ -12,7 +12,8 @@ test.describe("request listing", () => {
 
   test("filters by blood group through the URL and clears", async ({ page }) => {
     await page.goto("/requests");
-    await page.getByRole("button", { name: "O-", exact: true }).click();
+    await page.getByRole("combobox", { name: "Blood group" }).click();
+    await page.getByRole("option", { name: "O-", exact: true }).click();
     await expect(page).toHaveURL(/bloodGroup=O-/);
     await expect(page.getByText("Chattogram Medical College")).toBeVisible();
     await expect(page.getByText("Dhaka Medical College Hospital")).toHaveCount(0);

@@ -47,8 +47,14 @@
   --animate-marker-pulse: marker-pulse 2.4s ease-out infinite;
   --animate-glow: glow 6s ease-in-out infinite;
   --animate-dash: dash 3s linear infinite;
+  --animate-wave: wave 12s linear infinite;
   --animate-slide-in: slide-in 250ms cubic-bezier(0.2, 0, 0, 1) both;
 
+  @keyframes wave {
+    to {
+      transform: translateX(-50%);
+    }
+  }
   @keyframes fade-up {
     from {
       opacity: 0;
@@ -151,6 +157,36 @@ html:lang(bn) .uppercase {
   }
   50% {
     transform: translateY(-6px);
+  }
+}
+
+/*
+ * Slim floating scrollbar for dropdown lists. Colours follow the surrounding text tokens, so it
+ * suits both the dark controls and the white search bar.
+ */
+.scroll-premium::-webkit-scrollbar {
+  width: 0.75rem;
+}
+.scroll-premium::-webkit-scrollbar-track {
+  background: transparent;
+  margin-block: 0.5rem;
+}
+.scroll-premium::-webkit-scrollbar-thumb {
+  /* The transparent border insets the thumb from the list's edge. */
+  border: 0.22rem solid transparent;
+  border-radius: 999px;
+  background-clip: padding-box;
+  background-color: color-mix(in oklab, var(--color-muted) 40%, transparent);
+  min-height: 2.5rem;
+}
+.scroll-premium::-webkit-scrollbar-thumb:hover {
+  background-color: var(--color-brand-strong);
+}
+/* Browsers without the pseudo-elements. Chrome would drop the rules above if it saw these. */
+@supports not selector(::-webkit-scrollbar) {
+  .scroll-premium {
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in oklab, var(--color-muted) 45%, transparent) transparent;
   }
 }
 

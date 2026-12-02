@@ -133,7 +133,7 @@ export function Combobox({
         <ul
           id={listId}
           role="listbox"
-          className="absolute z-30 mt-1.5 max-h-64 w-full animate-slide-in overflow-auto rounded-button border border-outline bg-surface p-1 shadow-popover"
+          className="scroll-premium absolute z-30 mt-1.5 max-h-64 w-full animate-slide-in overflow-auto rounded-button border border-outline bg-surface p-1 shadow-popover"
         >
           {filtered.length === 0 && <li className="px-3 py-2.5 text-sm text-muted">{t.common.noMatches}</li>}
           {filtered.map((option, index) => (

@@ -34,17 +34,24 @@ export function useRequestFilters() {
     });
   }
 
-  function setFilter(key: FilterKey, value: string | undefined) {
+  /** Changes several filters in one navigation; separate calls would overwrite each other. */
+  function setFilters(changes: Partial<Record<FilterKey, string>>) {
     const params = new URLSearchParams(searchParams.toString());
-    const isDefault = !value || (key === "status" && value === "published");
-    if (isDefault) params.delete(key);
-    else params.set(key, value);
+    for (const [key, value] of Object.entries(changes)) {
+      const isDefault = !value || (key === "status" && value === "published");
+      if (isDefault) params.delete(key);
+      else params.set(key, value);
+    }
     navigate(params);
+  }
+
+  function setFilter(key: FilterKey, value: string | undefined) {
+    setFilters({ [key]: value ?? "" });
   }
 
   function clear() {
     navigate(new URLSearchParams());
   }
 
-  return { filters, activeCount, hasFilters, isPending, setFilter, clear };
+  return { filters, activeCount, hasFilters, isPending, setFilter, setFilters, clear };
 }
