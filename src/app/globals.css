@@ -48,8 +48,30 @@
   --animate-glow: glow 6s ease-in-out infinite;
   --animate-dash: dash 3s linear infinite;
   --animate-wave: wave 12s linear infinite;
+  --animate-beam: beam 5s linear infinite;
+  --animate-beat-label: beat-label 5s ease-out infinite;
   --animate-slide-in: slide-in 250ms cubic-bezier(0.2, 0, 0, 1) both;
 
+  /* The 22%-wide window starts just left of the box and ends just right of it. */
+  @keyframes beam {
+    from {
+      mask-position: -28.2% 0;
+    }
+    to {
+      mask-position: 128.2% 0;
+    }
+  }
+  @keyframes beat-label {
+    0% {
+      color: #ff5a6e;
+      transform: scale(1.12);
+    }
+    20%,
+    100% {
+      color: #fff;
+      transform: none;
+    }
+  }
   @keyframes wave {
     to {
       transform: translateX(-50%);

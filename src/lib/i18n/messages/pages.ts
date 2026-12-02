@@ -11,8 +11,13 @@ export const en = {
     eyebrow: "How it works",
     heroTitle: "From a request to a donor, {accent}",
     heroAccent: "safely and for free",
-    heroText:
-      "BloodLink connects families who need blood with voluntary donors across Bangladesh. Here's what happens at each step — and how we protect everyone's privacy along the way.",
+    timeline: [
+      { label: "Request", text: "You post the need" },
+      { label: "Review", text: "A moderator checks" },
+      { label: "Alert", text: "Donors are told" },
+      { label: "Contact", text: "A donor responds" },
+      { label: "Fulfilled", text: "Blood arrives" },
+    ],
     postRequest: "Post a blood request",
     becomeDonor: "Become a donor",
     requesters: {
@@ -55,7 +60,7 @@ export const en = {
         },
         {
           title: "Create your profile",
-          text: "Add your blood group and district, plus your area and phone number if you like. Your number is never shown to other users; admins see it to approve your registration.",
+          text: "Add your blood group and district, plus your area and phone number if you like. Your number is never shown to other users; admins see it to approve your registration. You become a donor, and start getting alerts, once an admin approves it.",
         },
         {
           title: "Opt in to alerts",
@@ -306,8 +311,13 @@ export const bn: typeof en = {
     eyebrow: "কীভাবে কাজ করে",
     heroTitle: "একটি অনুরোধ থেকে একজন রক্তদাতা পর্যন্ত, {accent}",
     heroAccent: "নিরাপদে ও বিনামূল্যে",
-    heroText:
-      "BloodLink বাংলাদেশজুড়ে রক্তের প্রয়োজন হওয়া পরিবারগুলোকে স্বেচ্ছাসেবী রক্তদাতাদের সাথে যুক্ত করে। প্রতিটি ধাপে কী ঘটে, এবং এর মধ্যে সবার গোপনীয়তা আমরা কীভাবে রক্ষা করি, তা এখানে জানুন।",
+    timeline: [
+      { label: "অনুরোধ", text: "আপনি জানান" },
+      { label: "যাচাই", text: "মডারেটর দেখেন" },
+      { label: "সতর্কবার্তা", text: "রক্তদাতারা জানেন" },
+      { label: "যোগাযোগ", text: "রক্তদাতা সাড়া দেন" },
+      { label: "সম্পন্ন", text: "রক্ত পৌঁছায়" },
+    ],
     postRequest: "রক্তের অনুরোধ দিন",
     becomeDonor: "রক্তদাতা হোন",
     requesters: {
@@ -350,7 +360,7 @@ export const bn: typeof en = {
         },
         {
           title: "প্রোফাইল তৈরি করুন",
-          text: "আপনার রক্তের গ্রুপ ও জেলা যোগ করুন, চাইলে এলাকা ও ফোন নম্বরও যোগ করতে পারেন। আপনার নম্বর অন্য ব্যবহারকারীদের দেখানো হয় না; আপনার নিবন্ধন অনুমোদনের জন্য অ্যাডমিন দেখেন।",
+          text: "আপনার রক্তের গ্রুপ ও জেলা যোগ করুন, চাইলে এলাকা ও ফোন নম্বরও যোগ করতে পারেন। আপনার নম্বর অন্য ব্যবহারকারীদের দেখানো হয় না; আপনার নিবন্ধন অনুমোদনের জন্য অ্যাডমিন দেখেন। অ্যাডমিন অনুমোদন দিলে তবেই আপনি রক্তদাতা হবেন এবং সতর্কবার্তা পাবেন।",
         },
         {
           title: "সতর্কবার্তায় যুক্ত হন",

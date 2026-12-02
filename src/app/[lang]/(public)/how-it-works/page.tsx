@@ -3,7 +3,6 @@ import {
   BellRing,
   ChevronDown,
   CircleCheckBig,
-  Droplet,
   FileLock,
   FilePlus,
   HeartHandshake,
@@ -19,6 +18,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import type { Metadata } from "next";
+import { HeartbeatHero } from "@/components/shared/heartbeat-hero";
 import { SafetyNotice } from "@/components/shared/safety-notice";
 import { Rich } from "@/components/shared/rich-text";
 import { ButtonLink } from "@/components/ui/button";
@@ -122,23 +122,17 @@ export default async function HowItWorksPage() {
 
   return (
     <>
-      <section className="relative overflow-hidden border-b border-outline/60">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -top-32 left-1/2 size-[36rem] -translate-x-1/2 rounded-full bg-radial from-brand/15 to-transparent to-70%"
-        />
-        <Container className="relative flex flex-col items-start gap-5 py-14 sm:py-20">
-          <Eyebrow icon={Droplet}>{h.eyebrow}</Eyebrow>
-          <h1 className="max-w-3xl text-4xl font-semibold tracking-tight text-balance sm:text-5xl">
-            <Rich
-              text={h.heroTitle}
-              values={{ accent: <span className="text-brand-bright">{h.heroAccent}</span> }}
-            />
-          </h1>
-          <p className="max-w-2xl text-lg text-muted">{h.heroText}</p>
-          <Actions t={h} />
-        </Container>
-      </section>
+      <HeartbeatHero
+        title={
+          <Rich
+            text={h.heroTitle}
+            values={{ accent: <span className="text-[#ff5a6e]">{h.heroAccent}</span> }}
+          />
+        }
+        steps={h.timeline}
+      >
+        <Actions t={h} />
+      </HeartbeatHero>
 
       <Container className="flex flex-col gap-16 py-14 sm:gap-20 sm:py-20">
         <section aria-labelledby="requesters">
