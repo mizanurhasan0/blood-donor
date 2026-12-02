@@ -158,7 +158,7 @@ function isFieldName(name: string): name is keyof BloodRequestInput {
 }
 
 /** Form state, document upload and submission for the "Post a blood request" page. */
-export function useBloodRequestForm() {
+export function useBloodRequestForm(onInvalid: (fields: (keyof BloodRequestInput)[]) => void) {
   const t = useT();
   const form = useForm<BloodRequestInput, unknown, BloodRequestValues>({
     resolver: zodResolver(bloodRequestSchema),
@@ -188,19 +188,16 @@ export function useBloodRequestForm() {
   const upload = usePrescriptionUpload(setDocumentKey);
 
   const applyFieldErrors = (fieldErrors: Record<string, string[]> | undefined) => {
-    let focused = false;
+    const invalid: (keyof BloodRequestInput)[] = [];
     for (const [name, messages] of Object.entries(fieldErrors ?? {})) {
       if (!isFieldName(name) || !messages?.[0]) continue;
-      setError(
-        name,
-        { type: "server", message: translate(t.feedback, messages[0]) },
-        { shouldFocus: !focused },
-      );
-      focused = true;
+      setError(name, { type: "server", message: translate(t.feedback, messages[0]) });
+      invalid.push(name);
     }
+    if (invalid.length) onInvalid(invalid);
   };
 
-  const onSubmit = handleSubmit((values) => {
+  const submit = (values: BloodRequestValues) => {
     if (upload.isUploading || isPending) return;
     setServerError(null);
     startTransition(async () => {
@@ -216,7 +213,8 @@ export function useBloodRequestForm() {
         setServerError(t.requestForm.networkError);
       }
     });
-  });
+  };
+  const onSubmit = handleSubmit(submit, (errors) => onInvalid(Object.keys(errors).filter(isFieldName)));
 
   return {
     form,

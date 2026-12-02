@@ -15,6 +15,7 @@ import { LanguageSwitcher } from "./language-switcher";
 import { Logo } from "./logo";
 import { MobileMenu } from "./mobile-menu";
 import { NavLinks, NavList } from "./nav-links";
+import { NotificationBell } from "./notification-bell";
 import { ProfileMenu, type ProfileRole } from "./profile-menu";
 
 type Nav = Dictionary["nav"];
@@ -28,6 +29,12 @@ async function safeViewer(): Promise<Viewer | null> {
     console.error("[header] could not resolve viewer", error);
     return null;
   }
+}
+
+/** The bell is for signed-in people only: moderators see new requests, requesters see comments. */
+async function HeaderBell() {
+  const viewer = await safeViewer();
+  return viewer ? <NotificationBell /> : null;
 }
 
 function GuestButtons({ stacked = false, t }: { stacked?: boolean; t: Nav }) {
@@ -51,7 +58,7 @@ function GuestButtons({ stacked = false, t }: { stacked?: boolean; t: Nav }) {
 /** Admin wins over donor: an admin who is also a donor is shown as admin. */
 function roleOf(viewer: Viewer): ProfileRole {
   if (viewer.isAdmin) return "admin";
-  return viewer.donor ? "donor" : "member";
+  return viewer.donor?.approval === "approved" ? "donor" : "member";
 }
 
 function roleLabel(role: ProfileRole, t: Nav): string {
@@ -134,10 +141,15 @@ export async function Header() {
             <NavLinks />
           </Suspense>
         </nav>
-        <div className="hidden items-center gap-3 lg:flex">
-          <Suspense fallback={<GuestAccount t={t.nav} />}>
-            <DesktopAccount t={t.nav} />
+        <div className="ml-auto flex items-center gap-3 lg:ml-0">
+          <Suspense fallback={null}>
+            <HeaderBell />
           </Suspense>
+          <div className="hidden items-center gap-3 lg:flex">
+            <Suspense fallback={<GuestAccount t={t.nav} />}>
+              <DesktopAccount t={t.nav} />
+            </Suspense>
+          </div>
         </div>
         <Suspense fallback={<MobileMenuFallback />}>
           <MobileMenu>

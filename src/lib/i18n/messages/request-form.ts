@@ -7,12 +7,10 @@ export const en = {
     "Free, reviewed by a moderator before it goes live, then shared with matching donors by email and our private Telegram channel.",
   metaDescription:
     "Post a free blood request on BloodLink. A moderator reviews it, then matching donors across Bangladesh are notified.",
-  nextSteps: {
-    heading: "What happens next",
-    step: "Step {number}",
-    submit: "Submit",
-    review: "Quick review",
-    notified: "Donors notified",
+  hero: {
+    title: "Need blood?",
+    accent: "Ask the community.",
+    line: "Free. Reviewed. Donors alerted.",
   },
   loading: "Loading the request form…",
   signIn: {
@@ -26,6 +24,16 @@ export const en = {
     blood: "Blood needed",
     hospital: "Hospital & contact",
     details: "More details",
+  },
+  wizard: {
+    label: "Form steps",
+    steps: { blood: "Blood", hospital: "Hospital", review: "Review" },
+    next: "Continue",
+    back: "Back",
+    edit: "Edit",
+    today: "Today",
+    tomorrow: "Tomorrow",
+    summary: "Check your request",
   },
   bloodGroup: "Blood group",
   units: {
@@ -119,12 +127,10 @@ export const bn: typeof en = {
     "বিনামূল্যে। প্রকাশের আগে একজন মডারেটর যাচাই করেন, এরপর ইমেইল ও আমাদের ব্যক্তিগত টেলিগ্রাম চ্যানেলে মিলে যাওয়া রক্তদাতাদের জানানো হয়।",
   metaDescription:
     "BloodLink-এ বিনামূল্যে রক্তের অনুরোধ দিন। একজন মডারেটর এটি যাচাই করেন, তারপর বাংলাদেশজুড়ে মিলে যাওয়া রক্তদাতাদের জানানো হয়।",
-  nextSteps: {
-    heading: "এরপর কী হবে",
-    step: "ধাপ {number}",
-    submit: "জমা দিন",
-    review: "দ্রুত যাচাই",
-    notified: "রক্তদাতাদের জানানো হবে",
+  hero: {
+    title: "রক্ত দরকার?",
+    accent: "কমিউনিটিকে জানান।",
+    line: "বিনামূল্যে। যাচাই হয়। রক্তদাতারা জানতে পারেন।",
   },
   loading: "অনুরোধের ফর্ম লোড হচ্ছে…",
   signIn: {
@@ -138,6 +144,16 @@ export const bn: typeof en = {
     blood: "কত রক্ত লাগবে",
     hospital: "হাসপাতাল ও যোগাযোগ",
     details: "আরও বিস্তারিত",
+  },
+  wizard: {
+    label: "ফর্মের ধাপ",
+    steps: { blood: "রক্ত", hospital: "হাসপাতাল", review: "যাচাই" },
+    next: "পরের ধাপ",
+    back: "পেছনে",
+    edit: "বদলান",
+    today: "আজ",
+    tomorrow: "আগামীকাল",
+    summary: "আপনার অনুরোধ মিলিয়ে নিন",
   },
   bloodGroup: "রক্তের গ্রুপ",
   units: {

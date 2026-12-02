@@ -19,6 +19,7 @@ import {
   enqueueOwnerFollowups,
   enqueueRequestNotifications,
 } from "@/features/notifications/notification.service";
+import { announceNewRequest } from "@/features/notifications/inbox.service";
 import {
   addRequestReport,
   clearRequestReports,
@@ -42,7 +43,9 @@ import type { RequestDetail } from "./types";
 const MAX_PENDING_PER_USER = 2;
 
 export function toActor(viewer: Viewer | null): Actor | null {
-  return viewer ? { id: viewer.id, isAdmin: viewer.isAdmin, isDonor: viewer.donor !== null } : null;
+  return viewer
+    ? { id: viewer.id, isAdmin: viewer.isAdmin, isDonor: viewer.donor?.approval === "approved" }
+    : null;
 }
 
 function accessInfo(doc: BloodRequestDoc): RequestAccessInfo {
@@ -102,6 +105,8 @@ export async function createBloodRequest(viewer: Viewer, values: BloodRequestVal
     createdAt: now,
     updatedAt: now,
   });
+  // Moderators are told right away (bell and Telegram); a failure here never fails the submission.
+  await announceNewRequest(id, viewer.name);
   return id.toHexString();
 }
 
@@ -151,7 +156,7 @@ export async function revealContactPhone(viewer: Viewer, id: string): Promise<st
   const doc = await loadOrThrow(id);
   if (!canRevealPhone(toActor(viewer), accessInfo(doc))) {
     throw new AppError(
-      viewer.donor
+      viewer.donor?.approval === "approved"
         ? "The requester hasn't shared their number."
         : "Register as a donor to see contact numbers.",
       "FORBIDDEN",

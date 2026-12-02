@@ -42,8 +42,11 @@ function contactAccess(actor: Actor | null, info: RequestAccessInfo): ContactAcc
 }
 
 export async function ViewerContact({ request }: { request: RequestDetail }) {
-  const actor = toActor(await getViewer());
-  return <ContactReveal requestId={request.id} access={contactAccess(actor, accessInfo(request))} />;
+  const viewer = await getViewer();
+  let access = contactAccess(toActor(viewer), accessInfo(request));
+  // Registered but not approved yet: asking them to register again would be wrong.
+  if (access === "needs-donor" && viewer?.donor) access = "awaiting-approval";
+  return <ContactReveal requestId={request.id} access={access} />;
 }
 
 export async function ViewerActions({ request }: { request: RequestDetail }) {

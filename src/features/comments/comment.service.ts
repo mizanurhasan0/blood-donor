@@ -1,4 +1,5 @@
 import "server-only";
+import { announceNewComment } from "@/features/notifications/inbox.service";
 import { ObjectId } from "mongodb";
 import { LIMITS } from "@/lib/constants/site";
 import type { CommentDoc } from "@/lib/db/collections";
@@ -112,6 +113,8 @@ export async function createComment(viewer: Viewer, values: CommentValues): Prom
     deletedAt: null,
   });
   await incrementCommentCount(request._id, 1);
+  // The request's owner gets a bell notification; failures are logged and never block the comment.
+  await announceNewComment(request, doc, viewer.name);
   return toView(doc, new Map([[viewer.id, { name: viewer.name, avatar: viewer.avatar ?? null }]]));
 }
 

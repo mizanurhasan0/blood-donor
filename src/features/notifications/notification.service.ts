@@ -1,7 +1,7 @@
 import "server-only";
 import type { ObjectId } from "mongodb";
 import { collections, type BloodRequestDoc, type NotificationJobDoc } from "@/lib/db/collections";
-import { isConfigured } from "@/lib/env";
+import { env, isConfigured } from "@/lib/env";
 import { findMatchingDonors } from "@/features/users/user.repository";
 import { setTelegramMessageId } from "@/features/requests/request.repository";
 import { isNotifiable } from "@/features/requests/permissions";
@@ -15,7 +15,7 @@ import {
 } from "./notification.repository";
 import { dedupeKeys, planFailure, ProviderError } from "./retry";
 import { TelegramService } from "./telegram.service";
-import type { NotifiableRequest } from "./templates";
+import { adminAlertMessage, type NotifiableRequest } from "./templates";
 
 function toNotifiable(doc: BloodRequestDoc): NotifiableRequest {
   return {
@@ -84,6 +84,22 @@ export async function enqueueOwnerFollowups(requestIds: ObjectId[]): Promise<num
       dedupeKey: dedupeKeys.followup(doc._id.toHexString()),
     })),
   );
+}
+
+/**
+ * Queues the Telegram alert that tells moderators a request awaits review. Skipped when no
+ * admin chat is configured, so an alert is never sent late, long after the request was handled.
+ */
+export async function enqueueAdminAlert(request: Pick<BloodRequestDoc, "_id">): Promise<number> {
+  if (!isConfigured("telegramAdmin")) return 0;
+  return insertJobs([
+    {
+      requestId: request._id,
+      recipientId: null,
+      channel: "adminalert",
+      dedupeKey: dedupeKeys.adminAlert(request._id.toHexString()),
+    },
+  ]);
 }
 
 export function cancelRequestNotifications(requestIds: ObjectId[], reason: string) {
@@ -168,7 +184,9 @@ async function processEmail(jobs: NotificationJobDoc[], summary: ProcessSummary,
   for (const job of jobs) {
     const request = requests.get(job.requestId.toHexString());
     const recipient = job.recipientId ? recipients.get(job.recipientId.toHexString()) : undefined;
-    const optedIn = recipient?.donorProfile?.emailNotifications && recipient.donorProfile.available;
+    const profile = recipient?.donorProfile;
+    const approved = (profile?.approval?.status ?? "approved") === "approved";
+    const optedIn = approved && profile?.emailNotifications && profile.available;
     if (!request || !isNotifiable(request) || !recipient || !optedIn) {
       await completeJob(job._id, {
         status: "cancelled",
@@ -189,6 +207,27 @@ async function processEmail(jobs: NotificationJobDoc[], summary: ProcessSummary,
         attempts: job.attempts + 1,
         providerMessageId: messageId,
       });
+      summary.sent++;
+    } catch (error) {
+      await recordFailure(job, error, summary);
+    }
+  }
+}
+
+async function processAdminAlert(jobs: NotificationJobDoc[], summary: ProcessSummary) {
+  const requests = await loadRequests(jobs);
+  const chatId = env("telegramAdmin").TELEGRAM_ADMIN_CHAT_ID;
+  for (const job of jobs) {
+    const request = requests.get(job.requestId.toHexString());
+    // Already approved or rejected before the alert went out: nothing left to review.
+    if (!request || request.status !== "pending") {
+      await completeJob(job._id, { status: "cancelled", lastError: "Request no longer awaiting review" });
+      summary.cancelled++;
+      continue;
+    }
+    try {
+      await TelegramService.sendDirect(chatId, adminAlertMessage(toNotifiable(request)));
+      await completeJob(job._id, { status: "sent", attempts: job.attempts + 1 });
       summary.sent++;
     } catch (error) {
       await recordFailure(job, error, summary);
@@ -254,6 +293,10 @@ export async function processNotificationJobs(
     await processTelegram(await claimDueJobs("telegram", 10), summary);
   } else {
     summary.skippedChannels.push("telegram");
+  }
+
+  if (isConfigured("telegramAdmin")) {
+    await processAdminAlert(await claimDueJobs("adminalert", 10), summary);
   }
 
   if (options.emailProvider || isConfigured("email")) {

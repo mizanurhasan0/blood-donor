@@ -24,7 +24,8 @@ export async function saveDonorProfileAction(input: unknown) {
     const viewer = await requireViewer();
     const isNew = viewer.donor === null;
     await saveProfile(viewer, donorProfileSchema.parse(input));
-    if (isNew) invalidateRequests([], "background");
+    // An edit can send a donor back to waiting, which also changes the public donor count.
+    invalidateRequests([], "background");
     refresh();
     return { isNew };
   }, "donorProfileSaved");

@@ -5,24 +5,18 @@ export const en = {
     metaTitle: "Become a Blood Donor",
     metaDescription:
       "Register as a voluntary blood donor in Bangladesh. Add your blood group and district, and get an email when someone near you needs your help.",
-    eyebrow: "Voluntary blood donors",
-    heroTitle: "Become a Donor.",
-    heroHighlight: "Make a Difference.",
-    heroText:
-      "Patients across Bangladesh need blood for surgery, childbirth, accidents and ongoing treatment, and families often search for donors under pressure. When you register, people nearby can reach a willing donor faster.",
-    whyRegister: "Why register",
-    benefitAlertsTitle: "Alerts that matter",
-    benefitAlertsText:
-      "Emails only for approved requests that match your blood group in your district or division.",
-    benefitControlTitle: "You stay in control",
-    benefitControlText: "Pause availability or stop alerts any time from your account.",
-    benefitPrivateTitle: "Private by default",
-    benefitPrivateText: "Your phone number and email are never shown publicly.",
+    heroTitle: "Your blood.",
+    heroHighlight: "Their tomorrow.",
+    heroCta: "Register as donor",
+    heroNote: "Matching alerts only · Stop any time · Your number stays private",
     storedTitle: "What we store and why",
     storedItems: [
       { item: "Blood group, district and area", why: "to match you with nearby requests." },
       { item: "Availability and alert choice", why: "so we only contact you when you want." },
-      { item: "Mobile number (optional)", why: "stored encrypted and never shown publicly." },
+      {
+        item: "Telegram mobile number (optional)",
+        why: "stored encrypted and never shown publicly. Admins see it to approve your registration.",
+      },
       { item: "Google name and email", why: "to sign you in and send the alerts you opt into." },
     ],
     storedNote: "You can edit or delete everything from your account at any time.",
@@ -43,7 +37,12 @@ export const en = {
     area: "Area",
     areaHint: "Neighbourhood or upazila.",
     areaPlaceholder: "e.g. Mirpur",
-    phone: "Mobile number",
+    joinTelegram: "I agree to be added to the Telegram group",
+    joinTelegramHint:
+      "An admin checks your details, sees your Telegram number and any reference, then adds you by hand.",
+    reference: "Reference number",
+    referenceHint: "Mobile number of someone already in the Telegram group.",
+    phone: "Telegram mobile number",
     phoneHint: "Kept private. Never shown publicly. Not verified.",
     phonePlaceholder: "01XXXXXXXXX",
     available: "I'm available to donate now",
@@ -62,6 +61,12 @@ export const en = {
     alreadyText: "Your donor profile is active. Update your details or alert settings from your account.",
     seeRequests: "See blood requests",
     manageProfile: "Manage my profile",
+    pendingTitle: "Waiting for admin approval",
+    pendingText:
+      "Your details are saved. You become a donor, with alerts and contact numbers, once an admin approves them.",
+    rejectedTitle: "Your registration was not approved",
+    rejectedText: "Correct your details from your account and save to ask again.",
+    rejectedReason: "Reason: {reason}",
   },
 
   profile: {
@@ -106,9 +111,13 @@ export const en = {
     joinStepTitle: "Request to join the channel",
     requestToJoin: "Request to join",
     opensTelegram: "(opens Telegram)",
-    joinNoteAutoApproved:
-      "Requests from linked donors are approved automatically. Others are reviewed by an admin.",
     joinNoteAdminReview: "Join requests are reviewed by an admin.",
+    joinStatus: {
+      pending: "Your request to join the Telegram group is waiting for admin verification.",
+      added: "Verified. An admin has added you to the Telegram group.",
+      rejected:
+        "Your Telegram group request was not approved. Check your numbers in your profile and save again with the correct ones.",
+    },
   },
 
   unsubscribe: {
@@ -146,24 +155,18 @@ export const bn: typeof en = {
     metaTitle: "রক্তদাতা হোন",
     metaDescription:
       "বাংলাদেশে স্বেচ্ছাসেবী রক্তদাতা হিসেবে নিবন্ধন করুন। আপনার রক্তের গ্রুপ ও জেলা যোগ করুন, আর কাছের কেউ সাহায্য চাইলে ইমেইল পান।",
-    eyebrow: "স্বেচ্ছাসেবী রক্তদাতারা",
-    heroTitle: "রক্তদাতা হোন।",
-    heroHighlight: "পরিবর্তন আনুন।",
-    heroText:
-      "বাংলাদেশের রোগীদের অস্ত্রোপচার, প্রসব, দুর্ঘটনা ও নিয়মিত চিকিৎসার জন্য রক্তের প্রয়োজন হয়, আর বিপদের সময় পরিবারগুলো প্রায়ই রক্তদাতা খুঁজতে হিমশিম খায়। আপনি নিবন্ধন করলে কাছের মানুষ দ্রুত একজন ইচ্ছুক রক্তদাতার কাছে পৌঁছাতে পারবেন।",
-    whyRegister: "কেন নিবন্ধন করবেন",
-    benefitAlertsTitle: "দরকারি বিজ্ঞপ্তি",
-    benefitAlertsText:
-      "শুধু অনুমোদিত অনুরোধের ইমেইল পাবেন, যেগুলো আপনার জেলা বা বিভাগে এবং আপনার রক্তের গ্রুপের সাথে মেলে।",
-    benefitControlTitle: "নিয়ন্ত্রণ আপনার হাতে",
-    benefitControlText: "আপনার অ্যাকাউন্ট থেকে যেকোনো সময় প্রাপ্যতা বন্ধ বা বিজ্ঞপ্তি থামিয়ে দিতে পারেন।",
-    benefitPrivateTitle: "ডিফল্টভাবে গোপন",
-    benefitPrivateText: "আপনার ফোন নম্বর ও ইমেইল কখনো প্রকাশ্যে দেখানো হয় না।",
+    heroTitle: "আপনার রক্ত।",
+    heroHighlight: "তাদের আগামী।",
+    heroCta: "রক্তদাতা হিসেবে নিবন্ধন করুন",
+    heroNote: "শুধু মিলে যাওয়া অনুরোধে অ্যালার্ট · যেকোনো সময় বন্ধ করুন · আপনার নম্বর গোপন থাকে",
     storedTitle: "আমরা কী সংরক্ষণ করি এবং কেন",
     storedItems: [
       { item: "রক্তের গ্রুপ, জেলা ও এলাকা", why: "কাছের অনুরোধের সাথে আপনাকে মেলানোর জন্য।" },
       { item: "প্রাপ্যতা ও বিজ্ঞপ্তির পছন্দ", why: "যাতে আপনি চাইলেই শুধু আপনার সাথে যোগাযোগ করা হয়।" },
-      { item: "মোবাইল নম্বর (ঐচ্ছিক)", why: "এনক্রিপ্টেড অবস্থায় রাখা হয়, কখনো প্রকাশ্যে দেখানো হয় না।" },
+      {
+        item: "Telegram মোবাইল নম্বর (ঐচ্ছিক)",
+        why: "এনক্রিপ্টেড থাকে, প্রকাশ্যে দেখানো হয় না। নিবন্ধন অনুমোদনের জন্য অ্যাডমিন দেখতে পান।",
+      },
       {
         item: "Google-এর নাম ও ইমেইল",
         why: "সাইন ইন করাতে এবং আপনি যে বিজ্ঞপ্তিতে সম্মতি দিয়েছেন সেগুলো পাঠাতে।",
@@ -187,12 +190,15 @@ export const bn: typeof en = {
     area: "এলাকা",
     areaHint: "মহল্লা বা উপজেলা।",
     areaPlaceholder: "যেমন: মিরপুর",
-    phone: "মোবাইল নম্বর",
+    joinTelegram: "আমাকে Telegram গ্রুপে যোগ করতে সম্মতি দিচ্ছি",
+    joinTelegramHint: "অ্যাডমিন আপনার তথ্য, Telegram নম্বর ও রেফারেন্স যাচাই করে আপনাকে যোগ করবেন।",
+    reference: "রেফারেন্স নম্বর",
+    referenceHint: "Telegram গ্রুপে আগে থেকে আছেন এমন কারও মোবাইল নম্বর।",
+    phone: "Telegram মোবাইল নম্বর",
     phoneHint: "গোপন রাখা হয়। কখনো প্রকাশ্যে দেখানো হয় না। যাচাই করা হয়নি।",
     phonePlaceholder: "01XXXXXXXXX",
     available: "আমি এখন রক্ত দিতে প্রস্তুত",
-    availableHint:
-      "রক্তদানের পর বা রক্ত দিতে না পারলে এটি বন্ধ রাখুন। শুধু প্রস্তুত রক্তদাতারাই বিজ্ঞপ্তি পান।",
+    availableHint: "রক্তদানের পর বা রক্ত দিতে না পারলে এটি বন্ধ রাখুন। শুধু প্রস্তুত রক্তদাতারাই বিজ্ঞপ্তি পান।",
     emailOptIn: "কাছের কেউ আমার রক্তের গ্রুপের জন্য রক্ত খুঁজলে আমাকে ইমেইল পাঠান",
     emailOptInHint:
       "শুধু আমার জেলা বা বিভাগের অনুমোদিত অনুরোধের জন্য। অ্যাকাউন্ট বা যেকোনো বিজ্ঞপ্তি ইমেইল থেকে যেকোনো সময় বন্ধ করা যাবে।",
@@ -200,13 +206,17 @@ export const bn: typeof en = {
     saveChanges: "পরিবর্তন সংরক্ষণ করুন",
     registeredTitle: "আপনি রক্তদাতা হিসেবে নিবন্ধিত হয়েছেন",
     registeredEmailOn: "ধন্যবাদ। কাছের কোনো অনুমোদিত অনুরোধে আপনার রক্তের গ্রুপ লাগলে আমরা ইমেইল পাঠাব।",
-    registeredEmailOff:
-      "ধন্যবাদ। ইমেইল বিজ্ঞপ্তি বন্ধ আছে; আপনি যেকোনো সময় অ্যাকাউন্ট থেকে চালু করতে পারবেন।",
+    registeredEmailOff: "ধন্যবাদ। ইমেইল বিজ্ঞপ্তি বন্ধ আছে; আপনি যেকোনো সময় অ্যাকাউন্ট থেকে চালু করতে পারবেন।",
     alreadyTitle: "আপনি ইতিমধ্যে নিবন্ধিত আছেন",
-    alreadyText:
-      "আপনার রক্তদাতা প্রোফাইল সক্রিয় আছে। অ্যাকাউন্ট থেকে আপনার তথ্য বা বিজ্ঞপ্তির সেটিং হালনাগাদ করুন।",
+    alreadyText: "আপনার রক্তদাতা প্রোফাইল সক্রিয় আছে। অ্যাকাউন্ট থেকে আপনার তথ্য বা বিজ্ঞপ্তির সেটিং হালনাগাদ করুন।",
     seeRequests: "রক্তের অনুরোধ দেখুন",
     manageProfile: "আমার প্রোফাইল পরিচালনা করুন",
+    pendingTitle: "অ্যাডমিনের অনুমোদনের অপেক্ষায়",
+    pendingText:
+      "আপনার তথ্য সংরক্ষণ হয়েছে। অ্যাডমিন অনুমোদন দিলে আপনি রক্তদাতা হবেন, তখন সতর্কবার্তা ও যোগাযোগের নম্বর পাবেন।",
+    rejectedTitle: "আপনার নিবন্ধন অনুমোদিত হয়নি",
+    rejectedText: "অ্যাকাউন্ট থেকে তথ্য ঠিক করে সংরক্ষণ করলে আবার যাচাইয়ে যাবে।",
+    rejectedReason: "কারণ: {reason}",
   },
 
   profile: {
@@ -243,16 +253,18 @@ export const bn: typeof en = {
     linkButton: "টেলিগ্রাম যুক্ত করুন",
     newLink: "নতুন লিংক নিন",
     checkAgain: "Start চাপা হয়েছে, আবার দেখুন",
-    linkHint:
-      "Telegram না খুললে, {openLink} এবং {start} ট্যাপ করুন। এটি শুধু একবার কাজ করবে, ১৫ মিনিটের জন্য।",
+    linkHint: "Telegram না খুললে, {openLink} এবং {start} ট্যাপ করুন। এটি শুধু একবার কাজ করবে, ১৫ মিনিটের জন্য।",
     openLink: "আপনার লিংকটি খুলুন",
     startLabel: "Start",
     joinStepTitle: "চ্যানেলে যোগ দিতে অনুরোধ করুন",
     requestToJoin: "যোগ দেওয়ার অনুরোধ করুন",
     opensTelegram: "(Telegram খুলবে)",
-    joinNoteAutoApproved:
-      "যুক্ত রক্তদাতাদের অনুরোধ স্বয়ংক্রিয়ভাবে অনুমোদন পায়। অন্যদের অনুরোধ অ্যাডমিন দেখেন।",
     joinNoteAdminReview: "যোগ দেওয়ার অনুরোধ অ্যাডমিন যাচাই করেন।",
+    joinStatus: {
+      pending: "Telegram গ্রুপে যোগ দেওয়ার অনুরোধটি অ্যাডমিনের যাচাইয়ের অপেক্ষায় আছে।",
+      added: "যাচাই সম্পন্ন। অ্যাডমিন আপনাকে Telegram গ্রুপে যোগ করেছেন।",
+      rejected: "Telegram গ্রুপের অনুরোধ অনুমোদিত হয়নি। প্রোফাইলে নম্বর ঠিক করে আবার সংরক্ষণ করুন।",
+    },
   },
 
   unsubscribe: {

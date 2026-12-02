@@ -55,7 +55,7 @@ export const en = {
         },
         {
           title: "Create your profile",
-          text: "Add your blood group and district, plus your area and phone number if you like. Your number is never shown to others.",
+          text: "Add your blood group and district, plus your area and phone number if you like. Your number is never shown to other users; admins see it to approve your registration.",
         },
         {
           title: "Opt in to alerts",
@@ -110,7 +110,7 @@ export const en = {
         },
         {
           q: "Who can see my phone number?",
-          a: "Requesters' numbers are masked for everyone. Signed-in donors can reveal it only if you allowed that when posting. A donor's own profile number is never shown to other users.",
+          a: "Requesters' numbers are masked for everyone. Signed-in donors can reveal it only if you allowed that when posting. A donor's own profile number is never shown to other users. Admins see it to approve the donor.",
         },
         {
           q: "How do I stop email alerts?",
@@ -148,7 +148,7 @@ export const en = {
         heading: "If you create a donor profile",
         items: [
           "Full name, blood group, division and district, and optionally your area.",
-          "Optionally, your phone number. It is encrypted and never shown to other users.",
+          "Optionally, your Telegram mobile number and a reference number. They are encrypted and never shown to other users; admins see them to approve your registration.",
           "Whether you are available to donate and whether you want email alerts.",
           "If you link Telegram, your Telegram user ID, so we can approve you for the donor channel.",
         ],
@@ -350,7 +350,7 @@ export const bn: typeof en = {
         },
         {
           title: "প্রোফাইল তৈরি করুন",
-          text: "আপনার রক্তের গ্রুপ ও জেলা যোগ করুন, চাইলে এলাকা ও ফোন নম্বরও যোগ করতে পারেন। আপনার নম্বর কখনো অন্যদের দেখানো হয় না।",
+          text: "আপনার রক্তের গ্রুপ ও জেলা যোগ করুন, চাইলে এলাকা ও ফোন নম্বরও যোগ করতে পারেন। আপনার নম্বর অন্য ব্যবহারকারীদের দেখানো হয় না; আপনার নিবন্ধন অনুমোদনের জন্য অ্যাডমিন দেখেন।",
         },
         {
           title: "সতর্কবার্তায় যুক্ত হন",
@@ -405,7 +405,7 @@ export const bn: typeof en = {
         },
         {
           q: "আমার ফোন নম্বর কে দেখতে পারে?",
-          a: "অনুরোধকারীদের নম্বর সবার জন্য লুকানো থাকে। অনুরোধ দেওয়ার সময় অনুমতি দিলে সাইন-ইন করা রক্তদাতারা নম্বরটি দেখতে পারেন। রক্তদাতার নিজের প্রোফাইলের নম্বর অন্য ব্যবহারকারীদের কখনো দেখানো হয় না।",
+          a: "অনুরোধকারীদের নম্বর সবার জন্য লুকানো থাকে। অনুরোধ দেওয়ার সময় অনুমতি দিলে সাইন-ইন করা রক্তদাতারা নম্বরটি দেখতে পারেন। রক্তদাতার নিজের প্রোফাইলের নম্বর অন্য ব্যবহারকারীদের কখনো দেখানো হয় না। আপনার নিবন্ধন অনুমোদনের জন্য অ্যাডমিন দেখেন।",
         },
         {
           q: "ইমেইল সতর্কবার্তা কীভাবে বন্ধ করব?",
@@ -443,7 +443,7 @@ export const bn: typeof en = {
         heading: "রক্তদাতার প্রোফাইল তৈরি করলে",
         items: [
           "পূর্ণ নাম, রক্তের গ্রুপ, বিভাগ ও জেলা, এবং চাইলে আপনার এলাকা।",
-          "ঐচ্ছিকভাবে, আপনার ফোন নম্বর। এটি এনক্রিপ্ট করা থাকে এবং অন্য ব্যবহারকারীদের কখনো দেখানো হয় না।",
+          "ঐচ্ছিকভাবে, আপনার Telegram মোবাইল নম্বর ও একটি রেফারেন্স নম্বর। এগুলো এনক্রিপ্ট করা থাকে এবং অন্য ব্যবহারকারীদের দেখানো হয় না; নিবন্ধন অনুমোদনের জন্য অ্যাডমিন দেখেন।",
           "আপনি রক্তদানে উপলব্ধ কি না, এবং ইমেইল সতর্কবার্তা চান কি না।",
           "Telegram যুক্ত করলে আপনার Telegram ইউজার আইডি, যাতে রক্তদাতা চ্যানেলের জন্য আপনাকে অনুমোদন দেওয়া যায়।",
         ],

@@ -1,12 +1,14 @@
-import { BellRing, Lock, SlidersHorizontal } from "lucide-react";
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import { buttonClasses, ButtonLink } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Container } from "@/components/ui/container";
 import { Skeleton } from "@/components/ui/skeleton";
 import { SafetyNotice } from "@/components/shared/safety-notice";
 import { SignInPrompt } from "@/features/auth/components/sign-in-prompt";
 import { getViewer } from "@/features/auth/viewer";
+import { ApprovalNotice } from "@/features/donors/components/approval-notice";
+import { DonationFlow } from "@/features/donors/components/donation-flow";
 import { DonorRegistrationForm } from "@/features/donors/components/donor-registration-form";
 import { TelegramJoinCard } from "@/features/donors/components/telegram-join-card";
 import { SITE } from "@/lib/constants/site";
@@ -46,12 +48,26 @@ async function DonorArea() {
       />
     );
   }
+  if (viewer.donor && viewer.donor.approval !== "approved") {
+    return (
+      <div className="flex flex-col gap-4">
+        <ApprovalNotice donor={viewer.donor} />
+        <ButtonLink href="/account" variant="secondary" className="self-start">
+          {t.donor.form.manageProfile}
+        </ButtonLink>
+      </div>
+    );
+  }
   return (
     <DonorRegistrationForm
       initialValues={{ fullName: viewer.name }}
       registered={viewer.donor !== null}
       telegram={
-        <TelegramJoinCard linked={viewer.donor?.telegramLinked ?? false} isDonor={viewer.donor !== null} />
+        <TelegramJoinCard
+          linked={viewer.donor?.telegramLinked ?? false}
+          isDonor={viewer.donor !== null}
+          joinStatus={viewer.donor?.telegramJoin ?? null}
+        />
       }
     />
   );
@@ -77,46 +93,31 @@ function DonorAreaSkeleton() {
 export default async function BecomeDonorPage() {
   const t = await getDictionary();
   const copy = t.donor.becomeDonor;
-  const benefits = [
-    { icon: BellRing, title: copy.benefitAlertsTitle, text: copy.benefitAlertsText },
-    { icon: SlidersHorizontal, title: copy.benefitControlTitle, text: copy.benefitControlText },
-    { icon: Lock, title: copy.benefitPrivateTitle, text: copy.benefitPrivateText },
-  ];
 
   return (
     <>
-      <section className="relative overflow-hidden border-b border-outline/60">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -top-32 left-1/2 size-96 -translate-x-1/2 rounded-full bg-brand/15 blur-3xl"
-        />
-        <Container className="relative flex flex-col gap-8 py-12 sm:py-16">
-          <div className="flex max-w-2xl animate-fade-up flex-col gap-4">
-            <p className="text-sm font-medium tracking-wide text-brand-bright uppercase">{copy.eyebrow}</p>
-            <h1 className="text-4xl font-semibold tracking-tight text-balance sm:text-5xl">
-              {copy.heroTitle} <span className="text-brand-bright">{copy.heroHighlight}</span>
-            </h1>
-            <p className="text-lg text-muted">{copy.heroText}</p>
-          </div>
-          <h2 className="sr-only">{copy.whyRegister}</h2>
-          <ul className="grid gap-4 sm:grid-cols-3">
-            {benefits.map(({ icon: Icon, title, text }) => (
-              <li key={title} className="flex gap-3 rounded-card border border-outline/70 bg-surface/60 p-4">
-                <span className="grid size-10 shrink-0 place-items-center rounded-full bg-brand/15 text-brand-bright">
-                  <Icon className="size-5" aria-hidden="true" />
-                </span>
-                <div className="flex flex-col gap-1">
-                  <h3 className="font-semibold">{title}</h3>
-                  <p className="text-sm text-muted">{text}</p>
-                </div>
-              </li>
-            ))}
-          </ul>
+      <section className="border-b border-outline/60">
+        <Container className="pt-2 pb-10 sm:pb-12">
+          <header
+            className="grid items-center overflow-hidden rounded-[1.75rem] border border-rose-900/60 text-white lg:grid-cols-[2fr_3fr]"
+            style={{ background: "radial-gradient(circle at 75% 45%, #5a1026, #120a14 65%)" }}
+          >
+            <div className="flex animate-fade-up flex-col items-start gap-6 px-6 pt-8 sm:px-10 lg:py-8">
+              <h1 className="text-4xl font-bold tracking-tight text-balance sm:text-5xl">
+                {copy.heroTitle} <span className="block text-rose-400">{copy.heroHighlight}</span>
+              </h1>
+              <a href="#donor-area" className={buttonClasses("primary", "lg")}>
+                {copy.heroCta}
+              </a>
+              <p className="text-sm text-slate-300">{copy.heroNote}</p>
+            </div>
+            <DonationFlow className="mx-auto h-auto max-h-96 w-full py-4" />
+          </header>
         </Container>
       </section>
 
       <Container className="grid gap-8 py-10 sm:py-14 lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start">
-        <div className="min-w-0">
+        <div id="donor-area" className="min-w-0 scroll-mt-24">
           <Suspense fallback={<DonorAreaSkeleton />}>
             <DonorArea />
           </Suspense>

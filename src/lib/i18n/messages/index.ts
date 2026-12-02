@@ -7,6 +7,7 @@ import * as donor from "./donor";
 import * as feedback from "./feedback";
 import * as geo from "./geo";
 import * as home from "./home";
+import * as inbox from "./inbox";
 import * as moderation from "./moderation";
 import * as nav from "./nav";
 import * as pages from "./pages";
@@ -27,6 +28,7 @@ const en = {
   feedback: feedback.en,
   geo: geo.en,
   home: home.en,
+  inbox: inbox.en,
   moderation: moderation.en,
   nav: nav.en,
   pages: pages.en,
@@ -43,6 +45,7 @@ const bn: typeof en = {
   feedback: feedback.bn,
   geo: geo.bn,
   home: home.bn,
+  inbox: inbox.bn,
   moderation: moderation.bn,
   nav: nav.bn,
   pages: pages.bn,
@@ -68,6 +71,7 @@ export function clientMessages(lang: Locale): ClientDictionary {
     feedback: d.feedback,
     geo: d.geo,
     home: d.home,
+    inbox: d.inbox,
     nav: d.nav,
     requestForm: d.requestForm,
     requests: d.requests,

@@ -44,6 +44,12 @@ export async function ensureIndexes(c: Collections): Promise<void> {
       { key: { tokenHash: 1 }, unique: true },
       { key: { expiresAt: 1 }, expireAfterSeconds: 0 },
     ]),
+    c.inbox.createIndexes([
+      { key: { dedupeKey: 1 }, unique: true },
+      { key: { recipientId: 1, _id: -1 } },
+      { key: { recipientId: 1, readAt: 1 } },
+      { key: { createdAt: 1 }, expireAfterSeconds: 60 * 60 * 24 * 30 },
+    ]),
     c.revealLogs.createIndexes([
       { key: { requestId: 1, userId: 1 } },
       { key: { createdAt: 1 }, expireAfterSeconds: 60 * 60 * 24 * 180 },

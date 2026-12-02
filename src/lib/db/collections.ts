@@ -8,6 +8,30 @@ import { ensureIndexes } from "./indexes";
 
 export type Role = "user" | "admin";
 
+export const TELEGRAM_JOIN_STATUSES = ["pending", "added", "rejected"] as const;
+export type TelegramJoinStatus = (typeof TELEGRAM_JOIN_STATUSES)[number];
+
+/** A donor's request to be added to the Telegram group; an admin checks it and adds them by hand. */
+export interface TelegramJoinDoc {
+  status: TelegramJoinStatus;
+  /** AES-GCM encrypted number of an existing member who can vouch for the donor. */
+  reference?: string;
+  requestedAt: Date;
+  reviewedBy?: ObjectId;
+  reviewedAt?: Date;
+}
+
+export type DonorApprovalStatus = "pending" | "approved" | "rejected";
+
+/** An admin's check of a donor. Profiles saved before this check existed have none and count as approved. */
+export interface DonorApprovalDoc {
+  status: DonorApprovalStatus;
+  /** Why it was rejected, shown to the donor. */
+  note?: string;
+  reviewedBy?: ObjectId;
+  reviewedAt?: Date;
+}
+
 export interface DonorProfileDoc {
   fullName: string;
   bloodGroup: BloodGroup;
@@ -20,6 +44,8 @@ export interface DonorProfileDoc {
   emailNotifications: boolean;
   telegramLinked: boolean;
   telegramUserId?: number;
+  telegramJoin?: TelegramJoinDoc;
+  approval?: DonorApprovalDoc;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -88,8 +114,11 @@ export interface CommentDoc {
   deletedAt: Date | null;
 }
 
-/** "followup" is the one-time email asking a requester whether their closed request was fulfilled. */
-export type NotificationChannel = "email" | "telegram" | "followup";
+/**
+ * "followup" is the one-time email asking a requester whether their closed request was fulfilled.
+ * "adminalert" is the Telegram message that tells moderators a new request awaits review.
+ */
+export type NotificationChannel = "email" | "telegram" | "followup" | "adminalert";
 export type JobStatus = "pending" | "processing" | "sent" | "failed" | "cancelled";
 
 export interface NotificationJobDoc {
@@ -107,6 +136,30 @@ export interface NotificationJobDoc {
   sentAt?: Date;
   createdAt: Date;
   updatedAt: Date;
+}
+
+/** What an in-app notification is about. */
+export type InboxType = "request_submitted" | "comment_received";
+
+/**
+ * One in-app notification for one person (the bell in the header). Request details are
+ * copied in so the list renders without extra lookups; no contact details are ever stored here.
+ */
+export interface InboxDoc {
+  _id: ObjectId;
+  recipientId: ObjectId;
+  type: InboxType;
+  requestId: ObjectId;
+  /** Makes creation idempotent: the same event never notifies the same person twice. */
+  dedupeKey: string;
+  actorName: string;
+  bloodGroup: BloodGroup;
+  hospitalName: string;
+  district: string;
+  urgency: Urgency;
+  excerpt?: string;
+  createdAt: Date;
+  readAt: Date | null;
 }
 
 export interface TelegramLinkDoc {
@@ -135,6 +188,7 @@ export interface Collections {
   comments: Collection<CommentDoc>;
   jobs: Collection<NotificationJobDoc>;
   telegramLinks: Collection<TelegramLinkDoc>;
+  inbox: Collection<InboxDoc>;
   revealLogs: Collection<ContactRevealLogDoc>;
   rateLimits: Collection<RateLimitDoc>;
 }
@@ -146,6 +200,7 @@ function bind(db: Db): Collections {
     comments: db.collection<CommentDoc>("comments"),
     jobs: db.collection<NotificationJobDoc>("notification_jobs"),
     telegramLinks: db.collection<TelegramLinkDoc>("telegram_links"),
+    inbox: db.collection<InboxDoc>("in_app_notifications"),
     revealLogs: db.collection<ContactRevealLogDoc>("contact_reveal_logs"),
     rateLimits: db.collection<RateLimitDoc>("rate_limits"),
   };

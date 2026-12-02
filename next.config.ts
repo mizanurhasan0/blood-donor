@@ -35,6 +35,9 @@ const nextConfig: NextConfig = {
     agentFeedback: true,
     agentUpgrade: "security",
   },
+  // Development only: lets the dev server's hot reload work when the app is opened through an
+  // ngrok tunnel (used to test the Telegram webhook). Ignored in production builds.
+  allowedDevOrigins: ["*.ngrok-free.dev", "*.ngrok-free.app", "*.ngrok.app"],
   cacheComponents: true,
   partialPrefetching: true,
   images: {

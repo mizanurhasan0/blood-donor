@@ -64,6 +64,12 @@ export const en = {
     commentsOther: "{count} comments",
     view: "View",
     details: "details",
+    hero: {
+      tagline: "Save Lives",
+      lineOne: "Donate Blood",
+      lineTwo: "Be a Hero",
+      viewDetails: "View Details",
+    },
   },
   detail: {
     aside: "Contact and actions",
@@ -102,6 +108,7 @@ export const en = {
     signInNotice: "Sign in with a donor account to see the requester's number.",
     signIn: "Sign in to contact",
     donorNotice: "Register as a donor to see contact numbers. It only takes a minute.",
+    awaitingNotice: "You can see contact numbers once an admin approves your donor profile.",
     becomeDonor: "Become a donor",
     commentsNotice: "The requester prefers to be contacted through comments.",
     goToComments: "Go to comments",
@@ -228,6 +235,12 @@ export const bn: typeof en = {
     commentsOther: "{count}টি মন্তব্য",
     view: "বিস্তারিত",
     details: "দেখুন",
+    hero: {
+      tagline: "জীবন বাঁচান",
+      lineOne: "রক্ত দিন",
+      lineTwo: "হিরো হন",
+      viewDetails: "বিস্তারিত দেখুন",
+    },
   },
   detail: {
     aside: "যোগাযোগ ও কার্যক্রম",
@@ -266,6 +279,7 @@ export const bn: typeof en = {
     signInNotice: "অনুরোধকারীর নম্বর দেখতে রক্তদাতা অ্যাকাউন্ট দিয়ে সাইন ইন করুন।",
     signIn: "যোগাযোগের জন্য সাইন ইন করুন",
     donorNotice: "যোগাযোগের নম্বর দেখতে রক্তদাতা হিসেবে নিবন্ধন করুন। এতে মাত্র এক মিনিট লাগে।",
+    awaitingNotice: "অ্যাডমিন আপনার রক্তদাতা প্রোফাইল অনুমোদন করলে যোগাযোগের নম্বর দেখতে পারবেন।",
     becomeDonor: "রক্তদাতা হন",
     commentsNotice: "অনুরোধকারী মন্তব্যের মাধ্যমে যোগাযোগ করতে পছন্দ করেন।",
     goToComments: "মন্তব্যে যান",

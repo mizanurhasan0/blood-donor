@@ -66,6 +66,9 @@ export async function updateDonorFlags(
   return result.matchedCount === 1;
 }
 
+/** Matches approved donors, including profiles from before approval existed. */
+const APPROVED = { "donorProfile.approval.status": { $nin: ["pending", "rejected"] } };
+
 export interface DonorRecipient {
   _id: ObjectId;
   email: string;
@@ -87,6 +90,7 @@ export async function findMatchingDonors(criteria: {
   if (criteria.limit <= 0) return [];
   const { users } = await collections();
   const base = {
+    ...APPROVED,
     "donorProfile.bloodGroup": criteria.bloodGroup,
     "donorProfile.available": true,
     "donorProfile.emailNotifications": true,
@@ -122,13 +126,14 @@ export async function findUsersByIds(ids: ObjectId[]) {
 
 export async function countDonors(): Promise<number> {
   const { users } = await collections();
-  return users.countDocuments({ "donorProfile.bloodGroup": { $exists: true } });
+  return users.countDocuments({ "donorProfile.bloodGroup": { $exists: true }, ...APPROVED });
 }
 
 export async function countDonorDistricts(): Promise<number> {
   const { users } = await collections();
   const districts = await users.distinct("donorProfile.district", {
     "donorProfile.bloodGroup": { $exists: true },
+    ...APPROVED,
   });
   return districts.length;
 }
@@ -158,6 +163,77 @@ export async function findDonorByTelegramId(telegramUserId: number) {
     { "donorProfile.telegramUserId": telegramUserId },
     { projection: { _id: 1, donorProfile: 1 } },
   );
+}
+
+/** Donors who asked to join the Telegram group, oldest request first. */
+export async function findTelegramJoinDonors(): Promise<UserDoc[]> {
+  const { users } = await collections();
+  return users
+    .find({ "donorProfile.telegramJoin": { $exists: true }, ...APPROVED })
+    .sort({ "donorProfile.telegramJoin.requestedAt": 1 })
+    .toArray();
+}
+
+/** Encrypted numbers of all donors, so admins can be warned about one used twice. */
+export async function findUsersByPhonePresence() {
+  const { users } = await collections();
+  return users
+    .find({ "donorProfile.phone": { $exists: true } }, { projection: { "donorProfile.phone": 1 } })
+    .toArray();
+}
+
+/** Records an admin's decision; only a pending request can be decided. */
+export async function reviewTelegramJoin(
+  userId: ObjectId,
+  adminId: ObjectId,
+  status: "added" | "rejected",
+): Promise<boolean> {
+  const { users } = await collections();
+  const result = await users.updateOne(
+    { _id: userId, "donorProfile.telegramJoin.status": "pending", ...APPROVED },
+    {
+      $set: {
+        "donorProfile.telegramJoin.status": status,
+        "donorProfile.telegramJoin.reviewedBy": adminId,
+        "donorProfile.telegramJoin.reviewedAt": new Date(),
+      },
+    },
+  );
+  return result.matchedCount === 1;
+}
+
+/** Donors waiting for an admin, oldest first. */
+export async function findDonorsAwaitingApproval(): Promise<UserDoc[]> {
+  const { users } = await collections();
+  return users
+    .find({ "donorProfile.approval.status": "pending" })
+    .sort({ "donorProfile.updatedAt": 1 })
+    .limit(50)
+    .toArray();
+}
+
+/** Records an admin's decision; only a waiting donor can be decided. */
+export async function reviewDonor(
+  userId: ObjectId,
+  adminId: ObjectId,
+  status: "approved" | "rejected",
+  note: string,
+): Promise<boolean> {
+  const { users } = await collections();
+  const result = await users.updateOne(
+    { _id: userId, "donorProfile.approval.status": "pending" },
+    {
+      $set: {
+        "donorProfile.approval": {
+          status,
+          ...(status === "rejected" && note ? { note } : {}),
+          reviewedBy: adminId,
+          reviewedAt: new Date(),
+        },
+      },
+    },
+  );
+  return result.matchedCount === 1;
 }
 
 export async function deleteUser(userId: ObjectId): Promise<void> {

@@ -35,6 +35,15 @@ const schemas = {
     TELEGRAM_CHANNEL_ID: z.string().min(1),
     TELEGRAM_WEBHOOK_SECRET: z.string().regex(/^[A-Za-z0-9_-]{16,256}$/),
   }),
+  // Just the bot token: enough to message a person or chat, with no channel settings required.
+  telegramBot: z.object({
+    TELEGRAM_BOT_TOKEN: z.string().min(1),
+  }),
+  telegramAdmin: z.object({
+    TELEGRAM_BOT_TOKEN: z.string().min(1),
+    // A private chat with the bot (after /start) or a moderators' group; groups have negative ids.
+    TELEGRAM_ADMIN_CHAT_ID: z.string().regex(/^-?\d{5,20}$/),
+  }),
   telegramPublic: z.object({
     TELEGRAM_BOT_USERNAME: optional,
     TELEGRAM_CHANNEL_INVITE_LINK: optional,

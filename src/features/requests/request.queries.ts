@@ -10,6 +10,7 @@ import {
   listRecentPublished,
   toDetail,
 } from "./request.repository";
+import { HOME_POOL, pickHomeRequests } from "./home-requests";
 import type { CommunityStats, RequestDetail, RequestPage, RequestSummary } from "./types";
 
 /*
@@ -23,6 +24,13 @@ export async function getRecentRequests(limit = 4): Promise<RequestSummary[]> {
   cacheLife("minutes");
   cacheTag(TAGS.requests);
   return listRecentPublished(limit);
+}
+
+export async function getHomeRequests(): Promise<{ hero: RequestSummary | null; more: RequestSummary[] }> {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag(TAGS.requests);
+  return pickHomeRequests(await listRecentPublished(HOME_POOL));
 }
 
 export async function searchRequests(filters: RequestFilters): Promise<RequestPage> {

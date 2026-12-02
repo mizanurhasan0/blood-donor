@@ -49,20 +49,22 @@ export async function RequestStatusBadge({
   className?: string;
 }) {
   const t = await getDictionary();
-  return <Badge tone={STATUS_TONE[status]} className={className}>{t.requests.status[status]}</Badge>;
+  return (
+    <Badge tone={STATUS_TONE[status]} className={className}>
+      {t.requests.status[status]}
+    </Badge>
+  );
 }
 
-export async function UrgencyBadge({
-  urgency,
-  className,
-}: {
-  urgency: Urgency;
-  className?: string;
-}) {
+export async function UrgencyBadge({ urgency, className }: { urgency: Urgency; className?: string }) {
   const t = await getDictionary();
   return urgency === "urgent" ? (
-    <Badge tone="solid" className={className}>{t.requests.urgency.urgent}</Badge>
+    <Badge tone="solid" className={className}>
+      {t.requests.urgency.urgent}
+    </Badge>
   ) : (
-    <Badge tone="neutral" className={className}>{t.requests.urgency.normal}</Badge>
+    <Badge tone="neutral" className={className}>
+      {t.requests.urgency.normal}
+    </Badge>
   );
 }

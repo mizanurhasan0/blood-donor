@@ -9,7 +9,7 @@ import { localizedPath } from "@/lib/i18n/paths";
 import { revealPhoneAction } from "../actions";
 
 /** What the current viewer may do with the requester's number (decided on the server). */
-export type ContactAccess = "allowed" | "guest" | "needs-donor" | "hidden" | "closed";
+export type ContactAccess = "allowed" | "guest" | "needs-donor" | "awaiting-approval" | "hidden" | "closed";
 
 export function ContactReveal({ requestId, access }: { requestId: string; access: ContactAccess }) {
   const { lang, t } = useLocale();
@@ -38,6 +38,8 @@ export function ContactReveal({ requestId, access }: { requestId: string; access
           </ButtonLink>
         </Notice>
       );
+    case "awaiting-approval":
+      return <Notice text={c.awaitingNotice} />;
     case "hidden":
       return (
         <Notice text={c.commentsNotice}>

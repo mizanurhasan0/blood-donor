@@ -27,6 +27,11 @@ export const en = {
     "If you received the blood, please mark the request as fulfilled so the community knows. It takes one tap.",
   followupStillNeed: "Still need blood? You can post a new request any time.",
   followupButton: "Mark as fulfilled",
+
+  // Telegram alert to moderators when a request is waiting for review
+  adminAlertTitle: "New blood request awaiting review",
+  adminAlertUrgent: " · URGENT",
+  adminAlertReview: "Review it here:",
   safetyNotice:
     "Blood group matching only finds potential volunteers. Final screening, compatibility testing and donation eligibility are decided by medical staff. Never pay or accept payment for blood.",
 
@@ -71,6 +76,11 @@ export const bn: typeof en = {
     "রক্ত পেয়ে থাকলে অনুরোধটি “পূরণ হয়েছে” বলে চিহ্নিত করুন, যাতে কমিউনিটি জানতে পারে। এতে মাত্র একটি ট্যাপ লাগে।",
   followupStillNeed: "এখনও রক্ত দরকার? যেকোনো সময় নতুন অনুরোধ দিতে পারেন।",
   followupButton: "পূরণ হয়েছে বলে চিহ্নিত করুন",
+
+  // Telegram alert to moderators when a request is waiting for review
+  adminAlertTitle: "যাচাইয়ের অপেক্ষায় নতুন রক্তের অনুরোধ",
+  adminAlertUrgent: " · জরুরি",
+  adminAlertReview: "যাচাই করুন:",
   safetyNotice:
     "রক্তের গ্রুপ মিলিয়ে শুধু সম্ভাব্য স্বেচ্ছাসেবক খোঁজা যায়। চূড়ান্ত পরীক্ষা, রক্তের সামঞ্জস্য যাচাই এবং রক্ত দেওয়ার যোগ্যতা চিকিৎসাকর্মীরা নির্ধারণ করেন। রক্তের বিনিময়ে কখনো টাকা দেবেন না বা নেবেন না।",
 

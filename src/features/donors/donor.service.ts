@@ -1,7 +1,12 @@
 import "server-only";
 import { ObjectId } from "mongodb";
 import { divisionOf } from "@/lib/constants/locations";
-import { collections } from "@/lib/db/collections";
+import {
+  collections,
+  type DonorApprovalDoc,
+  type DonorProfileDoc,
+  type TelegramJoinDoc,
+} from "@/lib/db/collections";
 import { decrypt, encrypt } from "@/lib/security/crypto";
 import { enforceRateLimit } from "@/lib/security/rate-limit";
 import { AppError } from "@/lib/utils/result";
@@ -22,7 +27,48 @@ import {
   updateDonorFlags,
 } from "@/features/users/user.repository";
 
+/**
+ * The group request after a save. A decision already made stands while the numbers are unchanged;
+ * changing either one sends it back to the admin.
+ */
+function nextTelegramJoin(
+  current: DonorProfileDoc | undefined,
+  values: DonorProfileValues,
+): TelegramJoinDoc | undefined {
+  const existing = current?.telegramJoin;
+  // Someone already added stays on record so admins know who is in the group.
+  if (!values.joinTelegram) return existing?.status === "added" ? existing : undefined;
+  const open = (stored?: string) => (stored ? decrypt(stored) : "");
+  if (existing && open(current?.phone) === values.phone && open(existing.reference) === values.reference) {
+    return existing;
+  }
+  return {
+    status: "pending",
+    reference: values.reference ? encrypt(values.reference) : undefined,
+    requestedAt: new Date(),
+  };
+}
+
+/**
+ * New donors wait for an admin. An approved donor goes back to waiting when the blood group or number
+ * changes; a rejected one does on any save, which is how they ask again.
+ */
+function nextApproval(
+  current: DonorProfileDoc | undefined,
+  values: DonorProfileValues,
+): DonorApprovalDoc | undefined {
+  if (!current) return { status: "pending" };
+  const status = current.approval?.status ?? "approved";
+  if (status === "rejected") return { status: "pending" };
+  const phone = current.phone ? decrypt(current.phone) : "";
+  const changed = current.bloodGroup !== values.bloodGroup || phone !== values.phone;
+  return status === "approved" && changed ? { status: "pending" } : current.approval;
+}
+
 export async function saveProfile(viewer: Viewer, values: DonorProfileValues): Promise<void> {
+  const current = (await findUserById(viewer.objectId))?.donorProfile;
+  const telegramJoin = nextTelegramJoin(current, values);
+  const approval = nextApproval(current, values);
   await saveDonorProfile(viewer.objectId, {
     fullName: values.fullName,
     bloodGroup: values.bloodGroup,
@@ -32,6 +78,8 @@ export async function saveProfile(viewer: Viewer, values: DonorProfileValues): P
     phone: values.phone ? encrypt(values.phone) : undefined,
     available: values.available,
     emailNotifications: values.emailNotifications,
+    ...(telegramJoin ? { telegramJoin } : {}),
+    ...(approval ? { approval } : {}),
   });
 }
 
@@ -48,6 +96,8 @@ export async function getProfileFormValues(viewer: Viewer): Promise<DonorProfile
     phone: profile.phone ? decrypt(profile.phone) : "",
     available: profile.available,
     emailNotifications: profile.emailNotifications,
+    joinTelegram: Boolean(profile.telegramJoin),
+    reference: profile.telegramJoin?.reference ? decrypt(profile.telegramJoin.reference) : "",
   };
 }
 
@@ -64,6 +114,7 @@ export async function unsubscribeUser(userId: string): Promise<void> {
 
 export async function createTelegramLink(viewer: Viewer): Promise<string> {
   if (!viewer.donor) throw new AppError("donorProfileRequired", "INVALID");
+  if (viewer.donor.approval !== "approved") throw new AppError("donorNotApproved", "FORBIDDEN");
   const limit = await enforceRateLimit("telegramLink", viewer.id);
   if (!limit.ok) throw new AppError("telegramLinkRateLimited", "RATE_LIMITED");
   return TelegramService.createLinkToken(viewer.objectId);

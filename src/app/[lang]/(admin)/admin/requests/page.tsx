@@ -14,6 +14,7 @@ import {
   ReportedComments,
   ReportedCommentsSkeleton,
 } from "@/features/moderation/components/reported-comments";
+import { DonorQueue } from "@/features/moderation/components/donor-queue";
 import { localeAlternates } from "@/lib/i18n/paths";
 import { getDictionary, getLocale } from "@/lib/i18n/server";
 
@@ -50,7 +51,7 @@ export default async function ModerationPage({
           </Suspense>
           <ModerationTabs current={view} />
           <Suspense key={view} fallback={<ModerationQueueSkeleton />}>
-            <ModerationQueue view={view} />
+            {view === "donors" ? <DonorQueue /> : <ModerationQueue view={view} />}
           </Suspense>
           {view === "reported" && (
             <Suspense fallback={<ReportedCommentsSkeleton />}>

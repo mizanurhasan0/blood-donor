@@ -25,6 +25,14 @@ describe("donorProfileSchema", () => {
     emailNotifications: false,
   };
 
+  it("needs a Telegram number to ask for the group, and a reference that is someone else", () => {
+    const join = { ...valid, joinTelegram: true };
+    expect(errorsOf(donorProfileSchema, { ...join, phone: "" }).phone).toEqual(["telegramPhoneRequired"]);
+    expect(errorsOf(donorProfileSchema, { ...join, reference: join.phone }).reference).toEqual([
+      "referenceSelf",
+    ]);
+  });
+
   it("cleans names and normalises the phone number", () => {
     expect(donorProfileSchema.parse(valid)).toEqual({
       fullName: "Rahim Uddin",
@@ -34,6 +42,8 @@ describe("donorProfileSchema", () => {
       phone: "01812345678",
       available: true,
       emailNotifications: false,
+      joinTelegram: false,
+      reference: "",
     });
   });
 

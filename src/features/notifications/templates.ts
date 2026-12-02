@@ -97,6 +97,22 @@ ${note ? `<tr><td style="padding:14px 0 0;font-size:14px;color:#a7b7c8">${escape
   return { html, text };
 }
 
+/** The moderation queue, scrolled to one request. */
+export function adminRequestUrl(id: string): string {
+  return `${SITE.url}/bn/admin/requests#request-${id}`;
+}
+
+/** Plain-text Telegram alert for moderators. Contains no contact details or documents. */
+export function adminAlertMessage(r: NotifiableRequest): string {
+  const urgent = r.urgency === "urgent" ? copy.adminAlertUrgent : "";
+  return [
+    `🆕 ${copy.adminAlertTitle}${urgent}`,
+    `${r.bloodGroup} · ${r.hospitalName}, ${districtName(r.district)}`,
+    "",
+    `${copy.adminAlertReview} ${adminRequestUrl(r.id)}`,
+  ].join("\n");
+}
+
 export function followupSubject(): string {
   return copy.followupSubject;
 }

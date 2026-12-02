@@ -24,7 +24,10 @@ export async function ModerationRequestCard({ request }: { request: ModerationRe
   const divisionName = (t.geo.divisions as Record<string, string>)[request.division] ?? request.division;
 
   return (
-    <article className="flex flex-col gap-4 rounded-card border border-outline/70 bg-card p-5 shadow-card">
+    <article
+      id={`request-${request.id}`}
+      className="flex scroll-mt-28 flex-col gap-4 rounded-card border border-outline/70 bg-card p-5 shadow-card transition-shadow target:border-info target:ring-2 target:ring-info/50"
+    >
       <div className="flex items-start gap-4">
         <BloodGroupBadge group={request.bloodGroup} size="sm" />
         <div className="flex min-w-0 flex-1 flex-col gap-1.5">

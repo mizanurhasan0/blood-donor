@@ -18,7 +18,8 @@ import { getDictionary, getLocale } from "@/lib/i18n/server";
 import { cn } from "@/lib/utils/cn";
 import { isPastNeededDate, todayInBangladesh } from "@/lib/utils/dates";
 import type { RequestDetail } from "../types";
-import { BloodGroupBadge, RequestStatusBadge, UrgencyBadge } from "./badges";
+import { RequestStatusBadge, UrgencyBadge } from "./badges";
+import { BloodDrop } from "./blood-drop";
 import { ViewerActions, ViewerContact, ViewerContactSkeleton } from "./request-viewer-panel";
 
 /**
@@ -80,7 +81,13 @@ async function SummaryCard({ request }: { request: RequestDetail }) {
         className="pointer-events-none absolute -top-28 -right-28 size-72 rounded-full bg-brand/10 blur-3xl"
       />
       <div className="relative flex flex-col gap-5 sm:flex-row sm:items-center sm:gap-6">
-        <BloodGroupBadge group={request.bloodGroup} size="lg" />
+        <BloodDrop
+          id={request.id}
+          group={request.bloodGroup}
+          label={`${t.requests.bloodGroup} ${request.bloodGroup}`}
+          muted={request.status !== "published" && request.status !== "pending"}
+          className="h-28 w-21"
+        />
         <div className="flex min-w-0 flex-col gap-3">
           <div className="flex flex-wrap items-center gap-2">
             <RequestStatusBadge status={request.status} />

@@ -5,13 +5,14 @@ import type { ReactNode } from "react";
 import { ButtonLink } from "@/components/ui/button";
 import { Container, SectionHeading } from "@/components/ui/container";
 import { EmptyState, ErrorState } from "@/components/ui/states";
+import { RequestGrid } from "@/features/requests/components/blood-request-card";
+import { HeroRequestCard } from "@/features/requests/components/hero-request-card";
 import {
-  BloodRequestCard,
-  BloodRequestCardSkeleton,
-  RequestGrid,
-} from "@/features/requests/components/blood-request-card";
-import { getRecentRequests } from "@/features/requests/request.queries";
-import type { RequestSummary } from "@/features/requests/types";
+  HeroRequestCardSkeleton,
+  MinimalRequestCard,
+  MinimalRequestCardSkeleton,
+} from "@/features/requests/components/minimal-request-card";
+import { getHomeRequests } from "@/features/requests/request.queries";
 import { LocalizedLink } from "@/lib/i18n/localized-link";
 import { getDictionary } from "@/lib/i18n/server";
 
@@ -43,15 +44,15 @@ export async function RecentRequestsSection({ children }: { children: ReactNode 
 export async function RecentRequests() {
   await connection();
   const { home: t } = await getDictionary();
-  let requests: RequestSummary[];
+  let home: Awaited<ReturnType<typeof getHomeRequests>>;
   try {
-    requests = await getRecentRequests(4);
+    home = await getHomeRequests();
   } catch (error) {
     unstable_rethrow(error);
     console.error("[home] recent requests unavailable", error);
     return <ErrorState title={t.recentErrorTitle} description={t.recentErrorBody} />;
   }
-  if (requests.length === 0) {
+  if (!home.hero) {
     return (
       <EmptyState
         title={t.recentEmptyTitle}
@@ -61,20 +62,28 @@ export async function RecentRequests() {
     );
   }
   return (
-    <RequestGrid columns={2}>
-      {requests.map((request) => (
-        <BloodRequestCard key={request.id} request={request} />
-      ))}
-    </RequestGrid>
+    <div className="flex flex-col gap-4 sm:gap-5">
+      <HeroRequestCard request={home.hero} />
+      {home.more.length > 0 && (
+        <RequestGrid columns={2}>
+          {home.more.map((request) => (
+            <MinimalRequestCard key={request.id} request={request} />
+          ))}
+        </RequestGrid>
+      )}
+    </div>
   );
 }
 
 export function RecentRequestsSkeleton() {
   return (
-    <RequestGrid columns={2}>
-      {Array.from({ length: 4 }, (_, i) => (
-        <BloodRequestCardSkeleton key={i} />
-      ))}
-    </RequestGrid>
+    <div className="flex flex-col gap-4 sm:gap-5">
+      <HeroRequestCardSkeleton />
+      <RequestGrid columns={2}>
+        {Array.from({ length: 4 }, (_, i) => (
+          <MinimalRequestCardSkeleton key={i} />
+        ))}
+      </RequestGrid>
+    </div>
   );
 }

@@ -19,7 +19,7 @@ interface TelegramResponse<T> {
 }
 
 async function call<T>(method: string, payload: Record<string, unknown>): Promise<T> {
-  const { TELEGRAM_BOT_TOKEN } = env("telegram");
+  const { TELEGRAM_BOT_TOKEN } = env("telegramBot");
   const response = await fetch(`https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/${method}`, {
     method: "POST",
     headers: { "content-type": "application/json" },
@@ -53,7 +53,7 @@ export const TelegramService = {
     return message.message_id;
   },
 
-  async sendDirect(chatId: number, text: string): Promise<void> {
+  async sendDirect(chatId: number | string, text: string): Promise<void> {
     await call("sendMessage", { chat_id: chatId, text, link_preview_options: { is_disabled: true } });
   },
 
@@ -87,10 +87,12 @@ export const TelegramService = {
     return true;
   },
 
-  /** Only donors who linked their account and are still registered are auto-approved. */
+  /** Only linked donors whom an admin has verified and added are auto-approved. */
   async isEligibleMember(telegramUserId: number): Promise<boolean> {
     const donor = await findDonorByTelegramId(telegramUserId);
-    return Boolean(donor?.donorProfile?.telegramLinked);
+    const profile = donor?.donorProfile;
+    const approved = (profile?.approval?.status ?? "approved") === "approved";
+    return Boolean(approved && profile?.telegramLinked && profile.telegramJoin?.status === "added");
   },
 
   verifyWebhookSecret(header: string | null): boolean {

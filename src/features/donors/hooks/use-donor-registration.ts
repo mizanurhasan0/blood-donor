@@ -18,6 +18,8 @@ const FIELDS = [
   "phone",
   "available",
   "emailNotifications",
+  "joinTelegram",
+  "reference",
 ] as const satisfies readonly (keyof FormInput)[];
 
 function isField(name: string): name is (typeof FIELDS)[number] {
@@ -35,6 +37,8 @@ export function useDonorRegistration(initialValues?: Partial<FormInput>, onSaved
       phone: "",
       available: true,
       emailNotifications: true,
+      joinTelegram: false,
+      reference: "",
       ...initialValues,
     },
   });

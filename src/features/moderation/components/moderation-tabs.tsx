@@ -1,15 +1,16 @@
-import { Clock, Flag, ListChecks, type LucideIcon } from "lucide-react";
+import { Clock, Flag, ListChecks, UserCheck, type LucideIcon } from "lucide-react";
 import { LocalizedLink } from "@/lib/i18n/localized-link";
 import { getDictionary } from "@/lib/i18n/server";
 import { cn } from "@/lib/utils/cn";
 
-export const MODERATION_VIEWS = ["pending", "reported", "recent"] as const;
+export const MODERATION_VIEWS = ["pending", "reported", "recent", "donors"] as const;
 export type ModerationView = (typeof MODERATION_VIEWS)[number];
 
 const ICONS: Record<ModerationView, LucideIcon> = {
   pending: Clock,
   reported: Flag,
   recent: ListChecks,
+  donors: UserCheck,
 };
 
 export function parseModerationView(value: string | string[] | undefined): ModerationView {

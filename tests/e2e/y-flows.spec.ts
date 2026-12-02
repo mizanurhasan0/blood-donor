@@ -25,11 +25,13 @@ test.describe("signed-in flows", () => {
     await signIn(IDS.patient);
     await page.goto("/request/new");
     await page.locator("label").filter({ hasText: /^O\+$/ }).click();
+    await page.getByLabel("Required date").fill(isoDate(2));
+    await page.getByRole("button", { name: "Continue" }).click();
     await page.getByLabel("Hospital / institute name").fill("Khulna Medical College Hospital");
     await page.getByRole("combobox", { name: "District" }).fill("Khulna");
     await page.keyboard.press("Enter");
-    await page.getByLabel("Required date").fill(isoDate(2));
     await page.getByLabel("Contact phone").fill("01812345678");
+    await page.getByRole("button", { name: "Continue" }).click();
     await page.getByRole("button", { name: "Submit request" }).click();
     await expect(page.getByRole("heading", { name: /Request submitted/ })).toBeVisible();
 
@@ -43,8 +45,12 @@ test.describe("signed-in flows", () => {
   test("validation errors are shown inline", async ({ page, signIn }) => {
     await signIn(IDS.patient);
     await page.goto("/request/new");
-    await page.getByRole("button", { name: "Submit request" }).click();
+    await page.getByRole("button", { name: "Continue" }).click();
     await expect(page.getByText("Select a blood group")).toBeVisible();
+    await page.locator("label").filter({ hasText: /^O\+$/ }).click();
+    await page.getByRole("button", { name: "Today" }).click();
+    await page.getByRole("button", { name: "Continue" }).click();
+    await page.getByRole("button", { name: "Continue" }).click();
     await expect(page.getByText("Enter the hospital or institute name")).toBeVisible();
   });
 

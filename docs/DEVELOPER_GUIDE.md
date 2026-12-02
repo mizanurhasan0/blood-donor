@@ -48,6 +48,12 @@ the requester chose.
 - **Notifications** — on approval, durable jobs are queued: one post to a private Telegram channel and
   individual emails (Brevo) to matching, available, opted-in donors — same district first, then the
   rest of the division, up to a per-request cap and the provider's daily quota.
+- **In-app notifications (the bell)** — signed-in people get a bell in the header. Moderators are
+  notified when a request is submitted; a requester is notified when someone comments on their request.
+  Items live in `in_app_notifications` (per person, read state, 30-day expiry) and arrive live over
+  Server-Sent Events (`/api/notifications/stream`, falling back to 30-second polling), as an on-page
+  pop-up and, if allowed, a desktop notification. If `TELEGRAM_ADMIN_CHAT_ID` is set, moderators also
+  get a Telegram alert (the `adminalert` job).
 - **Telegram channel membership** — donors link their Telegram account with a one-time deep link; the
   bot then auto-approves their request to join the private channel.
 - **Lifecycle** — the owner marks a request fulfilled; requests whose needed date has passed expire

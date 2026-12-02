@@ -35,8 +35,11 @@ export const en = {
   fullNameTooLong: "Keep it under 80 characters",
   areaTooLong: "Keep it under 80 characters",
   phoneInvalid: "Enter a valid Bangladeshi mobile number",
+  telegramPhoneRequired: "Enter your Telegram mobile number to join the group",
+  referenceSelf: "Use another member's number, not your own",
   donorProfileRequired: "Complete your donor profile first.",
   donorProfileSaved: "Your donor profile is saved.",
+  donorNotApproved: "An admin needs to approve your donor profile first.",
   preferencesSaved: "Preferences saved.",
   telegramNotConfigured: "Telegram linking isn't set up yet.",
   telegramLinkRateLimited: "Too many attempts. Please try again later.",
@@ -105,6 +108,7 @@ export const en = {
   "This feature isn't configured yet. Please contact the site admin.":
     "This feature isn't configured yet. Please contact the site admin.",
   "This unsubscribe link is invalid.": "This unsubscribe link is invalid.",
+  "This request was already handled.": "This request was already handled.",
   "You won't receive blood request emails any more.": "You won't receive blood request emails any more.",
 };
 
@@ -141,8 +145,11 @@ export const bn: typeof en = {
   fullNameTooLong: "৮০ অক্ষরের মধ্যে লিখুন",
   areaTooLong: "৮০ অক্ষরের মধ্যে লিখুন",
   phoneInvalid: "সঠিক বাংলাদেশি মোবাইল নম্বর লিখুন",
+  telegramPhoneRequired: "গ্রুপে যোগ দিতে আপনার Telegram মোবাইল নম্বর লিখুন",
+  referenceSelf: "নিজের নয়, অন্য সদস্যের নম্বর দিন",
   donorProfileRequired: "আগে আপনার দাতা প্রোফাইল সম্পূর্ণ করুন।",
   donorProfileSaved: "আপনার দাতা প্রোফাইল সংরক্ষণ করা হয়েছে।",
+  donorNotApproved: "আগে অ্যাডমিনকে আপনার রক্তদাতা প্রোফাইল অনুমোদন করতে হবে।",
   preferencesSaved: "পছন্দগুলো সংরক্ষণ করা হয়েছে।",
   telegramNotConfigured: "টেলিগ্রাম সংযুক্তি এখনও চালু হয়নি।",
   telegramLinkRateLimited: "অনেকবার চেষ্টা করা হয়েছে। একটু পরে আবার চেষ্টা করুন।",
@@ -166,8 +173,7 @@ export const bn: typeof en = {
   documentUploadAgain: "নথিটি আবার আপলোড করুন।",
   documentMissing: "আপলোড করা নথিটি খুঁজে পাওয়া যায়নি। অনুগ্রহ করে আবার আপলোড করুন।",
   requestRateLimited: "আজ আপনি একাধিক অনুরোধ পোস্ট করেছেন। অনুগ্রহ করে আগামীকাল আবার চেষ্টা করুন।",
-  pendingRequestLimit:
-    "আপনার আগের অনুরোধগুলো এখনও যাচাইয়ের অপেক্ষায় আছে। যাচাই শেষ হওয়া পর্যন্ত অপেক্ষা করুন।",
+  pendingRequestLimit: "আপনার আগের অনুরোধগুলো এখনও যাচাইয়ের অপেক্ষায় আছে। যাচাই শেষ হওয়া পর্যন্ত অপেক্ষা করুন।",
   "This request was already reviewed.": "এই অনুরোধটি আগেই যাচাই করা হয়েছে।",
   "This request can no longer be rejected.": "এই অনুরোধটি আর বাতিল করা যাবে না।",
   "Only the person who posted this request can mark it fulfilled.":
@@ -211,5 +217,6 @@ export const bn: typeof en = {
   "This feature isn't configured yet. Please contact the site admin.":
     "এই সুবিধাটি এখনও চালু হয়নি। অনুগ্রহ করে সাইট অ্যাডমিনের সঙ্গে যোগাযোগ করুন।",
   "This unsubscribe link is invalid.": "এই আনসাবস্ক্রাইব লিংকটি সঠিক নয়।",
+  "This request was already handled.": "এই অনুরোধটি আগেই নিষ্পত্তি হয়েছে।",
   "You won't receive blood request emails any more.": "আপনি আর রক্তের অনুরোধের ইমেইল পাবেন না।",
 };

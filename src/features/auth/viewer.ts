@@ -5,7 +5,7 @@ import { connection } from "next/server";
 import { cache } from "react";
 import type { BloodGroup } from "@/lib/constants/blood-groups";
 import type { District, Division } from "@/lib/constants/locations";
-import type { Role } from "@/lib/db/collections";
+import type { DonorApprovalStatus, Role, TelegramJoinStatus } from "@/lib/db/collections";
 import { getLocale } from "@/lib/i18n/server";
 import { localizedPath } from "@/lib/i18n/paths";
 import { AppError } from "@/lib/utils/result";
@@ -28,6 +28,10 @@ export interface Viewer {
     available: boolean;
     emailNotifications: boolean;
     telegramLinked: boolean;
+    telegramJoin: TelegramJoinStatus | null;
+    /** Only an approved donor has donor rights. */
+    approval: DonorApprovalStatus;
+    rejectionNote: string | null;
   } | null;
 }
 
@@ -62,6 +66,9 @@ export const getViewer = cache(async (): Promise<Viewer | null> => {
           available: donor.available,
           emailNotifications: donor.emailNotifications,
           telegramLinked: donor.telegramLinked,
+          telegramJoin: donor.telegramJoin?.status ?? null,
+          approval: donor.approval?.status ?? "approved",
+          rejectionNote: donor.approval?.note ?? null,
         }
       : null,
   };

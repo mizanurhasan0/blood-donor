@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import { Badge } from "@/components/ui/badge";
 import { buttonClasses } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import type { TelegramJoinStatus } from "@/lib/db/collections";
 import { env } from "@/lib/env";
 import { getDictionary } from "@/lib/i18n/server";
 import { TelegramLinkButton } from "./telegram-link-button";
@@ -26,7 +27,15 @@ function Step({ number, title, children }: { number: number; title: string; chil
  * Private Telegram donor channel. Reads public Telegram settings at request
  * time, so render it inside a Suspense boundary.
  */
-export async function TelegramJoinCard({ linked, isDonor }: { linked: boolean; isDonor: boolean }) {
+export async function TelegramJoinCard({
+  linked,
+  isDonor,
+  joinStatus,
+}: {
+  linked: boolean;
+  isDonor: boolean;
+  joinStatus: TelegramJoinStatus | null;
+}) {
   await connection();
   const t = await getDictionary();
   const copy = t.donor.telegram;
@@ -48,7 +57,11 @@ export async function TelegramJoinCard({ linked, isDonor }: { linked: boolean; i
         </div>
       </div>
 
-      {!inviteUrl ? (
+      {joinStatus ? (
+        <p role="status" className="rounded-button bg-elevated/60 px-4 py-3 text-sm">
+          {copy.joinStatus[joinStatus]}
+        </p>
+      ) : !inviteUrl ? (
         <p className="rounded-button bg-elevated/60 px-4 py-3 text-sm text-muted">{copy.comingSoon}</p>
       ) : (
         <ol className="flex flex-col gap-5">
@@ -77,7 +90,7 @@ export async function TelegramJoinCard({ linked, isDonor }: { linked: boolean; i
               <ExternalLink className="size-4" aria-hidden="true" />
               <span className="sr-only">{copy.opensTelegram}</span>
             </a>
-            <p className="text-xs text-muted">{bot ? copy.joinNoteAutoApproved : copy.joinNoteAdminReview}</p>
+            <p className="text-xs text-muted">{copy.joinNoteAdminReview}</p>
           </Step>
         </ol>
       )}

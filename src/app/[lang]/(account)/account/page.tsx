@@ -10,6 +10,7 @@ import { EmptyState } from "@/components/ui/states";
 import { signOutAction } from "@/features/auth/actions";
 import { requireViewerOrRedirect, type Viewer } from "@/features/auth/viewer";
 import { DeleteAccountCard } from "@/features/donors/components/delete-account-card";
+import { ApprovalNotice } from "@/features/donors/components/approval-notice";
 import { DonorProfileCard } from "@/features/donors/components/donor-profile-card";
 import { DonorProfileEditor } from "@/features/donors/components/donor-registration-form";
 import { NotificationPreferences } from "@/features/donors/components/notification-preferences";
@@ -59,7 +60,12 @@ async function ProfileSection({ viewer }: { viewer: Viewer }) {
       </Card>
     );
   }
-  return <DonorProfileEditor card={<DonorProfileCard donor={viewer.donor} />} initialValues={values} />;
+  return (
+    <div className="flex flex-col gap-4">
+      <ApprovalNotice donor={viewer.donor} />
+      <DonorProfileEditor card={<DonorProfileCard donor={viewer.donor} />} initialValues={values} />
+    </div>
+  );
 }
 
 function RequestRow({ request, lang, t }: { request: RequestSummary; lang: Locale; t: Dictionary }) {
@@ -186,7 +192,11 @@ export default async function AccountPage() {
         </section>
 
         <Suspense fallback={<TelegramJoinCardSkeleton />}>
-          <TelegramJoinCard linked={donor?.telegramLinked ?? false} isDonor={donor !== null} />
+          <TelegramJoinCard
+            linked={donor?.telegramLinked ?? false}
+            isDonor={donor !== null}
+            joinStatus={donor?.telegramJoin ?? null}
+          />
         </Suspense>
 
         <section aria-labelledby="my-requests-heading" className="flex flex-col gap-4">

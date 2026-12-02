@@ -1,13 +1,12 @@
-import { BellRing, ClipboardPen, ShieldCheck } from "lucide-react";
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { Card } from "@/components/ui/card";
-import { PageContainer } from "@/components/ui/container";
+import { Container } from "@/components/ui/container";
 import { Skeleton } from "@/components/ui/skeleton";
 import { SignInPrompt } from "@/features/auth/components/sign-in-prompt";
 import { getViewer } from "@/features/auth/viewer";
 import { BloodRequestForm } from "@/features/requests/components/blood-request-form";
-import { formatNumber, interpolate } from "@/lib/i18n/format";
+import { BloodCells } from "@/features/requests/components/blood-cells";
 import { localeAlternates, localizedPath } from "@/lib/i18n/paths";
 import { getDictionary, getLocale } from "@/lib/i18n/server";
 
@@ -22,21 +21,36 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-const STEPS = [
-  { key: "submit", icon: ClipboardPen },
-  { key: "review", icon: ShieldCheck },
-  { key: "notified", icon: BellRing },
-] as const;
-
 export default async function NewRequestPage() {
   const t = await getDictionary();
   return (
-    <PageContainer narrow title={t.requestForm.pageTitle} description={t.requestForm.pageDescription}>
-      <NextSteps />
+    <Container className="max-w-3xl pt-2 pb-10 sm:pb-14">
+      <PageBanner />
       <Suspense fallback={<FormSkeleton label={t.requestForm.loading} />}>
         <RequestFormGate />
       </Suspense>
-    </PageContainer>
+    </Container>
+  );
+}
+
+/** Page heading over drifting blood cells that react to the pointer. */
+async function PageBanner() {
+  const t = await getDictionary();
+  const copy = t.requestForm.hero;
+  return (
+    <header className="relative isolate mb-8 cursor-grab touch-pan-y overflow-hidden rounded-[1.75rem] border border-rose-900/60 bg-[#17040c] text-white select-none">
+      <BloodCells />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 bg-linear-to-r from-[#17040c]/90 from-25% to-transparent to-70%"
+      />
+      <div className="pointer-events-none relative flex min-h-56 flex-col justify-center gap-3 px-6 py-8 sm:min-h-64 sm:px-8">
+        <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">
+          {copy.title} <span className="block text-rose-400">{copy.accent}</span>
+        </h1>
+        <p className="text-slate-200">{copy.line}</p>
+      </div>
+    </header>
   );
 }
 
@@ -54,37 +68,6 @@ async function RequestFormGate() {
     );
   }
   return <BloodRequestForm viewerName={viewer.name} />;
-}
-
-async function NextSteps() {
-  const t = await getDictionary();
-  const lang = await getLocale();
-  const copy = t.requestForm.nextSteps;
-  return (
-    <section aria-labelledby="next-steps" className="mb-8">
-      <h2 id="next-steps" className="mb-3 text-xs font-medium tracking-wider text-muted uppercase">
-        {copy.heading}
-      </h2>
-      <ol className="grid grid-cols-3 gap-2 sm:gap-3">
-        {STEPS.map(({ key, icon: Icon }, index) => (
-          <li
-            key={key}
-            className="flex flex-col items-center gap-2 rounded-card border border-outline/70 bg-surface/60 px-2 py-3 text-center sm:flex-row sm:gap-3 sm:px-4 sm:text-left"
-          >
-            <span className="grid size-9 shrink-0 place-items-center rounded-full bg-brand/15 text-brand-bright">
-              <Icon className="size-4" aria-hidden="true" />
-            </span>
-            <span className="flex flex-col">
-              <span className="text-xs text-muted">
-                {interpolate(copy.step, { number: formatNumber(index + 1, lang) })}
-              </span>
-              <span className="text-sm leading-tight font-medium">{copy[key]}</span>
-            </span>
-          </li>
-        ))}
-      </ol>
-    </section>
-  );
 }
 
 function FormSkeleton({ label }: { label: string }) {

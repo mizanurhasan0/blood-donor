@@ -6,7 +6,7 @@ import { listForModeration } from "@/features/requests/request.repository";
 import { ModerationRequestCard } from "./moderation-request-card";
 import type { ModerationView } from "./moderation-tabs";
 
-export async function ModerationQueue({ view }: { view: ModerationView }) {
+export async function ModerationQueue({ view }: { view: Exclude<ModerationView, "donors"> }) {
   const [t, lang, items] = await Promise.all([getDictionary(), getLocale(), listForModeration(view)]);
   const { title, empty } = t.moderation.queue[view];
   return (

@@ -5,6 +5,7 @@ import { LocalizedLink } from "@/lib/i18n/localized-link";
 import { getDictionary, getLocale } from "@/lib/i18n/server";
 import { cn } from "@/lib/utils/cn";
 import type { RequestSummary } from "../types";
+import { BloodDrop } from "./blood-drop";
 import { DistrictMap } from "./district-map";
 import { RequestStatusBadge, UrgencyBadge } from "./badges";
 
@@ -35,7 +36,7 @@ export async function BloodRequestCard({
   return (
     <article
       className={cn(
-        "group relative isolate flex min-h-[20rem] flex-col overflow-hidden rounded-[1.25rem] border bg-[#001e30] shadow-card @container transition-[border-color,box-shadow] duration-300 hover:shadow-popover",
+        "group @container relative isolate flex min-h-[20rem] flex-col overflow-hidden rounded-[1.25rem] border bg-[#001e30] shadow-card transition-[border-color,box-shadow] duration-300 hover:shadow-popover",
         urgent ? "border-brand/65 hover:border-brand/90" : "border-[#00bded]/80 hover:border-[#44d9ff]",
         expired && "border-outline/80 hover:border-outline",
       )}
@@ -103,7 +104,7 @@ export async function BloodRequestCard({
               {formatDate(request.neededAt, lang)}
             </span>
           </span>
-          <span className="flex min-w-0 items-center justify-center gap-1.5 whitespace-nowrap border-x border-info/35 px-1">
+          <span className="flex min-w-0 items-center justify-center gap-1.5 border-x border-info/35 px-1 whitespace-nowrap">
             <MessageSquare className="size-3.5 shrink-0 sm:size-5" aria-hidden="true" />
             <span>{interpolate(commentsLabel, { count: formatNumber(request.commentCount, lang) })}</span>
           </span>
@@ -154,7 +155,8 @@ function CardDetailsEdge({ id, label }: { id: string; label: string }) {
         className="absolute inset-0 backdrop-blur-xl"
         style={{
           clipPath: `url(#${clipId})`,
-          background: "radial-gradient(ellipse at 57% 0%, rgb(225 75 132 / 0.36), transparent 65%), linear-gradient(180deg, rgb(160 194 255 / 0.3), rgb(85 134 195 / 0.12))",
+          background:
+            "radial-gradient(ellipse at 57% 0%, rgb(225 75 132 / 0.36), transparent 65%), linear-gradient(180deg, rgb(160 194 255 / 0.3), rgb(85 134 195 / 0.12))",
         }}
       />
       <div
@@ -171,51 +173,13 @@ function CardDetailsEdge({ id, label }: { id: string; label: string }) {
         />
       </svg>
       <span className="absolute inset-0 flex items-center justify-center gap-3 pt-1 text-[clamp(0.8125rem,2.2cqw,1.5rem)] font-semibold text-white">
-        <ChevronUp className="size-[1.5em] group-hover:animate-[request-chevron-bounce_750ms_ease-in-out_infinite] motion-reduce:group-hover:animate-none" strokeWidth={2.5} />
+        <ChevronUp
+          className="size-[1.5em] group-hover:animate-[request-chevron-bounce_750ms_ease-in-out_infinite] motion-reduce:group-hover:animate-none"
+          strokeWidth={2.5}
+        />
         {label}
       </span>
     </div>
-  );
-}
-
-function BloodDrop({
-  id,
-  group,
-  label,
-  muted = false,
-}: {
-  id: string;
-  group: string;
-  label: string;
-  muted?: boolean;
-}) {
-  const gradientId = `request-blood-drop-${id}`;
-  return (
-    <span
-      className={cn(
-        "relative block h-[clamp(4.25rem,12.2cqw,8rem)] w-[clamp(3rem,9cqw,6rem)] shrink-0 drop-shadow-[0_3px_3px_rgb(0_0_0_/_0.4)]",
-        muted && "opacity-70 grayscale",
-      )}
-      role="img"
-      aria-label={label}
-    >
-      <svg viewBox="0 0 72 96" className="absolute inset-0 size-full" aria-hidden="true" focusable="false">
-        <defs>
-          <linearGradient id={gradientId} x1="0" x2="0.7" y1="0" y2="1">
-            <stop stopColor="#63021d" />
-            <stop offset="0.55" stopColor="#a90029" />
-            <stop offset="1" stopColor="#e00033" />
-          </linearGradient>
-        </defs>
-        <path
-          d="M36 5C29 16 7 44 7 62a29 29 0 0 0 58 0C65 44 43 16 36 5Z"
-          fill={`url(#${gradientId})`}
-          stroke="#fafafa"
-          strokeWidth="4.5"
-        />
-        <text x="36" y="65" textAnchor="middle" dominantBaseline="central" fill="white" fontSize="38" fontWeight="700" letterSpacing="-1">{group}</text>
-      </svg>
-    </span>
   );
 }
 
@@ -252,7 +216,13 @@ export function RequestGrid({
   columns?: 2 | 3;
 }) {
   return (
-    <div className={cn("grid gap-4 sm:grid-cols-2", columns === 3 ? "xl:grid-cols-3" : "xl:grid-cols-2", className)}>
+    <div
+      className={cn(
+        "grid gap-4 sm:grid-cols-2",
+        columns === 3 ? "xl:grid-cols-3" : "xl:grid-cols-2",
+        className,
+      )}
+    >
       {children}
     </div>
   );

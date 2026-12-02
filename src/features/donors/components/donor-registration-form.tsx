@@ -185,6 +185,33 @@ export function DonorRegistrationForm({
         </Field>
       </div>
 
+      <div className="flex flex-col gap-4 rounded-card border border-info/30 bg-info/5 p-4">
+        <Checkbox
+          id="donor-telegram"
+          className="min-h-11"
+          label={copy.joinTelegram}
+          description={copy.joinTelegramHint}
+          {...register("joinTelegram")}
+        />
+        <Field
+          id="donor-reference"
+          label={copy.reference}
+          optional
+          error={fieldError(errors.reference?.message)}
+          hint={copy.referenceHint}
+        >
+          <Input
+            id="donor-reference"
+            type="tel"
+            inputMode="tel"
+            placeholder={copy.phonePlaceholder}
+            aria-invalid={errors.reference ? true : undefined}
+            aria-describedby={describedBy("donor-reference", errors.reference?.message, true)}
+            {...register("reference")}
+          />
+        </Field>
+      </div>
+
       <div className="flex flex-col gap-2 rounded-card border border-outline/70 bg-surface/60 p-4">
         <Checkbox
           id="donor-available"

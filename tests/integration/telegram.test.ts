@@ -176,8 +176,14 @@ describe("POST /api/telegram/webhook", () => {
     expect((await users.findOne({ _id: donor._id }))!.donorProfile!.telegramUserId).toBe(555);
   });
 
-  it("auto-approves channel join requests only from linked donors", async () => {
+  it("auto-approves channel join requests only from linked donors an admin has added", async () => {
     const donor = await createDonor();
+    await (
+      await collections()
+    ).users.updateOne(
+      { _id: donor._id },
+      { $set: { "donorProfile.telegramJoin": { status: "added", requestedAt: new Date() } } },
+    );
     await TelegramService.consumeLinkToken(await TelegramService.createLinkToken(donor._id), 555);
     const join = (userId: number) => ({
       chat_join_request: {

@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Noto_Sans_Bengali, Outfit } from "next/font/google";
+import { Dancing_Script, Noto_Sans_Bengali, Outfit } from "next/font/google";
 import { notFound } from "next/navigation";
 import { Footer } from "@/components/layout/footer";
 import { Header } from "@/components/layout/header";
@@ -19,6 +19,14 @@ const outfit = Outfit({
 const bengali = Noto_Sans_Bengali({
   subsets: ["bengali"],
   variable: "--font-bengali",
+  display: "swap",
+});
+
+// Handwritten tagline on the home hero card ("Save Lives"). Latin only; Bangla uses the Bengali font.
+const script = Dancing_Script({
+  subsets: ["latin"],
+  weight: ["600", "700"],
+  variable: "--font-script",
   display: "swap",
 });
 
@@ -61,7 +69,10 @@ export default async function LanguageLayout({ children, params }: LayoutProps<"
   const t = messages[lang];
 
   return (
-    <html lang={lang} className={`${outfit.variable} ${bengali.variable} h-full antialiased`}>
+    <html
+      lang={lang}
+      className={`${outfit.variable} ${bengali.variable} ${script.variable} h-full antialiased`}
+    >
       <body className="flex min-h-dvh flex-col">
         <LocaleProvider lang={lang} t={clientMessages(lang)}>
           <a
